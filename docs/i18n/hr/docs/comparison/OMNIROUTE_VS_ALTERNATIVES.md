@@ -8,33 +8,33 @@ Objektivna usporedba značajki s popularnim open-source AI usmjerivačima.
 
 > **Metodologija** : Revidirani javni repo poslovi 2026.-Q2. Verzije kako su navedene. Pošaljite ispravke putem PR — želimo da ovo bude točno.
 
-| Značajka                                                  |                     OmniRoute 3.8                     |      LiteLLM 1.x      | OpenRouter (SaaS) | Portključ  |
-| --------------------------------------------------------- | :---------------------------------------------------: | :-------------------: | :---------------: | :--------: |
-| **Pružatelji usluga**                                     |                        **329**                        |         ~100          |        ~50        |    ~30     |
-| **Davatelji s besplatnim pristupom**                      |             **78 sa slobodnim pristupom**             |          n/a          |    prolaz kroz    |    n/a     |
-| **Samodomaćin**                                           |                          ✅                           |          ✅           |        ❌         | ⚠ plaćeno  |
-| **OAuth kataloški unosi**                                 |                        **23**                         |      djelomičan       |        ❌         |     ❌     |
-| **Auto-zamjenske kombinacije**                            |                   **22 strategije**                   | na temelju prioriteta | na razini razine  | ponderiran |
-| **Fuzija (sinteza paralelnog panela + sudaca)**           |                          ✅                           |          ❌           |        ❌         |     ❌     |
-| **Tier 1/2/3 backback (pretplata → jeftino → besplatno)** |                        ✅ + UI                        |       priručnik       |        n/a        | priručnik  |
-| **Kompresija tokena**                                     | Skup od 12 motora (RTK + Pećinski čovjek + LLMLingua) |        nikakav        |      nikakav      |  nikakav   |
-| **Multimodalna generacija (speech/music/video)**          |                          ✅                           |          ❌           |    prolaz kroz    |     ❌     |
-| **Ugrađeni MCP poslužitelj**                              |                ✅ 110 alata, 33 nišana                |          ❌           |        ❌         |     ❌     |
-| **A2A protokol**                                          |                     ✅ 6 vještine                     |          ❌           |        ❌         |     ❌     |
-| **Memorija (FTS5 + vektor)**                              |                          ✅                           |          ❌           |        ❌         |     ❌     |
-| **Zaštitne ograde (PII, injekcija, vid)**                 |                          ✅                           |      djelomičan       |        ❌         | ✅ plaćeno |
-| **Integracije agenta u oblaku**                           |              Codex, Cursor, Devin, Jules              |          ❌           |        ❌         |     ❌     |
-| **Prekidač strujnog kruga po dobavljaču**                 |             ✅ 3-stanje, lijeni oporavak              |        osnovni        |        ❌         |     ✅     |
-| **TLS otisak prsta (JA3/JA4)**                            |                      ✅ wreq-js                       |          ❌           |        ❌         |     ❌     |
-| **Eval okvir**                                            |                      ✅ ugrađen                       |          ❌           |        ❌         | ⚠ plaćeno  |
-| **MITM proxy (presreće Cursor/Antigravity)**              |                   ✅ više platformi                   |          ❌           |        ❌         |     ❌     |
-| **CLI sa sistemskom trakom (bez Electron)**               |                          ✅                           |          ❌           |        n/a        |    n/a     |
-| **CLI strojna ID automatska autentifikacija**             |                          ✅                           |          ❌           |        n/a        |    n/a     |
-| **Nadzorna ploča**                                        |                      Next.js 16                       |        osnovni        |     vlasnički     | vlasnički  |
-| **i18n**                                                  |                   **67 lokaliteta**                   |          ❌           |        ❌         |     ⚠      |
-| **Vještine javnog agenta (SKILL.md)**                     |                         ✅ 45                         |          ❌           |        ❌         |     ❌     |
-| **Podrška za tunel (Cloudflared, Tailscale, Ngrok)**      |                          ✅                           |          ❌           |        n/a        |    n/a     |
-| **Licenca**                                               |                          MIT                          |          MIT          |     vlasnički     | vlasnički  |
+| Značajka                                                  |                 OmniRoute 3.8                 |      LiteLLM 1.x      | OpenRouter (SaaS) | Portključ  |
+| --------------------------------------------------------- | :-------------------------------------------: | :-------------------: | :---------------: | :--------: |
+| **Pružatelji usluga**                                     |                    **329**                    |         ~100          |        ~50        |    ~30     |
+| **Davatelji s besplatnim pristupom**                      |         **78 sa slobodnim pristupom**         |          n/a          |    prolaz kroz    |    n/a     |
+| **Samodomaćin**                                           |                      ✅                       |          ✅           |        ❌         | ⚠ plaćeno  |
+| **OAuth kataloški unosi**                                 |                    **23**                     |      djelomičan       |        ❌         |     ❌     |
+| **Auto-zamjenske kombinacije**                            |               **22 strategije**               | na temelju prioriteta | na razini razine  | ponderiran |
+| **Fuzija (sinteza paralelnog panela + sudaca)**           |                      ✅                       |          ❌           |        ❌         |     ❌     |
+| **Tier 1/2/3 backback (pretplata → jeftino → besplatno)** |                    ✅ + UI                    |       priručnik       |        n/a        | priručnik  |
+| **Kompresija tokena**                                     | Skup od 12 motora (RTK + Caveman + LLMLingua) |        nikakav        |      nikakav      |  nikakav   |
+| **Multimodalna proizvodnja (speech/music/video)**         |                      ✅                       |          ❌           |    prolaz kroz    |     ❌     |
+| **Ugrađeni MCP poslužitelj**                              |            ✅ s opsegom po ključu             |          ❌           |        ❌         |     ❌     |
+| **A2A protokol**                                          |                 ✅ 6 vještine                 |          ❌           |        ❌         |     ❌     |
+| **Memorija (FTS5 + vektor)**                              |                      ✅                       |          ❌           |        ❌         |     ❌     |
+| **Zaštitne ograde (PII, injekcija, vid)**                 |                      ✅                       |      djelomičan       |        ❌         | ✅ plaćeno |
+| **Integracije agenta u oblaku**                           |          Codex, Cursor, Devin, Jules          |          ❌           |        ❌         |     ❌     |
+| **Prekidač strujnog kruga po dobavljaču**                 |         ✅ 3-stanje, lijeni oporavak          |        osnovni        |        ❌         |     ✅     |
+| **TLS otisak prsta (JA3/JA4)**                            |                  ✅ wreq-js                   |          ❌           |        ❌         |     ❌     |
+| **Eval okvir**                                            |                  ✅ ugrađen                   |          ❌           |        ❌         | ⚠ plaćeno  |
+| **MITM proxy (presreće Cursor/Antigravity)**              |               ✅ više platformi               |          ❌           |        ❌         |     ❌     |
+| **CLI sa sistemskom paletom (bez Electron)**              |                      ✅                       |          ❌           |        n/a        |    n/a     |
+| **CLI strojna ID automatska autentifikacija**             |                      ✅                       |          ❌           |        n/a        |    n/a     |
+| **Nadzorna ploča**                                        |                  Next.js 16                   |        osnovni        |     vlasnički     | vlasnički  |
+| **i18n**                                                  |               **67 lokaliteta**               |          ❌           |        ❌         |     ⚠      |
+| **Vještine javnog agenta (SKILL.md)**                     |                     ✅ 45                     |          ❌           |        ❌         |     ❌     |
+| **Podrška za tunel (Cloudflared, Tailscale, Ngrok)**      |                      ✅                       |          ❌           |        n/a        |    n/a     |
+| **Licenca**                                               |                      MIT                      |          MIT          |     vlasnički     | vlasnički  |
 
 ## Kada odabrati OmniRoute
 

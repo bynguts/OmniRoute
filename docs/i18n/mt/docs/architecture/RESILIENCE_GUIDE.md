@@ -10,6 +10,8 @@ OmniRoute għandha tliet mekkaniżmi ta’ reżiljenza distinti iżda relatati. 
 
 > Sors: [diagrams/resilience-3layers.mmd](../diagrams/resilience-3layers.mmd)
 
+<!-- -->
+
 > **Preċedenza Env-vs-dashboard għal toggles ta' reżiljenza.** Ir-reżiljenza opt-in toggles miżrugħa mill-ambjent — `QUOTA_PREFLIGHT_CUTOFF_ENABLED`, `PROVIDER_COOLDOWN_ENABLED`, `STREAM_RECOVERY_ENABLED`, `STREAM_RECOVERY_MIDSTREAM_ENABLED`, `STREAM_THROUGHPUT_WATCHDOG_ENABLED` — jipprovdu biss il-_default_ (`DEFAULT_RESILIENCE_SETTINGS`, `src/lib/resilience/settings.ts`). Boolean jippersisti `resilienceSettings` (Dashboard →** Settings → Reżiljenza** / `PATCH /api/resilience`, maħżun `key_value`) jirbaħ fuq il-valur env: normalizzazzjoni (`toBoolean`, `src/lib/resilience/settings/normalize.ts`) iżżomm il-boolean maħżun kull meta jeżisti wieħed. L-issettjar ta' tali env var għal `true` fuq skjerament fejn id-dashboard diġà ssejvjat `false` għalhekk ma jbiddel xejn — flip the toggle in** Settings → Reżiljenza** (jew neħħi l-qasam maħżun) minflok.
 
 ## 1. Fornitur Circuit Breaker
@@ -84,7 +86,7 @@ Taħt il-limitu l-fornitur huwa** le** meqjus bħala tkessiħ; suċċess ineħħ
 
 - OAuth bażi: 5s
 - Bażi API-key: 3s
-- API-key 429: jippreferi upstream `Retry-After`/reset headers/parseable reset test
+- API-key 429: jippreferi upstream `Retry-After` /reset headers/parseable reset test
 - Backoff: `baseCooldownMs * 2 ** failureIndex`
 
 **Dewmien mill-ġdid għal kull fornitur.** Il-paġna tad-dettalji tal-fornitur għandha a** Erġa' pprova dewmien** agħżel (Auto, 15s sa 1h). Issejvja `resilienceSettings.providerQuotaOverrides[<providerId>].rateLimitCooldownSeconds` (1–21600, permezz ta `PATCH /api/resilience`). Meta żball fil-limitu tar-rata ma jkollu l-ebda ħjiel upstream retry, dak il-valur jissostitwixxi l-backoff skalat għall-fornitur u reset `backoffLevel` għal 0 (`open-sse/services/rotationConfig.ts::overrideFor`). Preċedenza għal żball limitat bir-rata, l-ogħla l-ewwel: ħjiel upstream retry, imbagħad għal kull konnessjoni `providerSpecificData.rotationOverrides.rateLimitResetSeconds`, imbagħad id-dewmien mill-ġdid għal kull fornitur, imbagħad env `OMNIROUTE_ROTATION_RATE_LIMIT_RESET_SECONDS`, imbagħad il-backoff skalat. Auto tneħħi l-qasam. Taffettwa biss ir-raġuni tal-limitu tar-rata, qatt stati terminali.
@@ -105,7 +107,7 @@ Taħt il-limitu l-fornitur huwa** le** meqjus bħala tkessiħ; suċċess ineħħ
 
 **Sinjal ta' latenza ta' opt-in għall-għażla tal-kont `p2c`.** Kull tentattiv mibgħut jirreġistra l-ħin tiegħu għall-ewwel byte u r-riżultat għal kull konnessjoni (u għal kull mudell + ta 'konnessjoni) f'tieqa rolling fil-memorja: l-aħħar 20 kampjun fi żmien 15-il minuta (`open-sse/services/connectionLatencyTracker.ts`, irreġistrat minn `safeLogEvents()` `src/sse/handlers/chatHelpers.ts`). Meta `resilienceSettings.p2cLatency.weight` huwa 'l fuq minn `0` (medda 0-20, default `0` = off), `compareP2CConnections()` `src/sse/services/auth.ts` iżid sa `weight` punti għal kull kandidat tal-par. Nofs dak jiġi minn latency bħala proporzjon għall-kandidat aktar mgħaġġel (doppju bil-mod jieħu n-nofs sħiħ) u nofs mir-rata ta 'żball rolling. It-terminu japplika biss meta ż-żewġ kandidati jkollhom mill-inqas 3 kampjuni, għalhekk kontijiet ġodda ma jiġux penalizzati, u l-limitu massimu tiegħu jibqa' taħt il-penali mblukkati bil-kwota u eżawriti mill-kwota. Dik ir-regola tfisser li kont bil-mod iżomm rabtiet rebbieħa kontra wieħed li qatt ma ġie ppruvat, u għalhekk dak mhux ippruvat qatt ma jieħu l-ewwel kampjuni tiegħu. `p2cLatency.oneSidedFloorMs` (medda 0-600000, default `0` = off) jagħżel f'paragun fuq naħa waħda: meta kandidat wieħed biss ikollu 3 kampjuni, jieħu l-penali ta 'latency jekk TTFB medja tiegħu huwa 'l fuq mill-art, imkejjel mal-art (darbtejn l-art jieħu n-nofs sħiħ), flimkien ma' nofs ir-rata ta 'żball tiegħu. Il-kandidat mhux ippruvat qatt ma jiġi penalizzat. Hija ma żżid l-ebda ċirkwit tagħha stess: il-kontijiet li qed ifallu għadhom jiġu ttrattati mill-cooldown, lockout u breaker saffi. Issettjaha `PATCH /api/resilience` `{ "p2cLatency": { "weight": 10 } }`, jew `{ "p2cLatency": { "weight": 10, "oneSidedFloorMs": 20000 } }` biex iżżid l-art fuq naħa waħda.
 
-**Il-frejms tar-raġunament jerġgħu jibdew il-baġit tal-istalla tal-kontenut.** Mudell ta 'raġunament jista' jaħseb għal minuti qabel l-ewwel token viżibbli tiegħu: Claude streams `thinking_delta` frames li t-test tal-ħsieb tagħhom jista 'jkun vojt, u r-Respons API streams oġġett ta' raġunament wieħed wara l-ieħor. `isReasoningProgressFrame()` (`open-sse/utils/streamReadiness.ts`) jirrikonoxxi dawn il-frejms, u l-għassies jerġa' jibda l-baġit tiegħu fuq kull wieħed minflok jikkanċella d-dawran. Għadhom mhumiex output tal-mudell, għalhekk dawra li tispiċċa b'raġunament biss għadha rrapportata bħala vojta, u dawra li twaqqaf ir-raġunament u tibgħat biss taħbit tal-qalb xorta tbattal lill-għassies.
+**Il-frejms tar-raġunament jerġgħu jibdew il-baġit tal-istalla tal-kontenut.** Mudell ta 'raġunament jista' jaħseb għal minuti qabel l-ewwel token viżibbli tiegħu: Claude streams `thinking_delta` frames li t-test tal-ħsieb tagħhom jista 'jkun vojt, u r-Respons API streams oġġett ta' raġunament wieħed wara l-ieħor. `isReasoningProgressFrame()` (`open-sse/utils/streamReadiness.ts`) jirrikonoxxi dawn il-frejms, u l-għassies jerġa’ jibda l-baġit tiegħu fuq kull wieħed minflok jikkanċella d-dawran. Għadhom mhumiex output tal-mudell, għalhekk dawra li tispiċċa b'raġunament biss għadha rrapportata bħala vojta, u dawra li twaqqaf ir-raġunament u tibgħat biss taħbit tal-qalb xorta tbattal lill-għassies.
 
 Il-frejms Kiro binarji ta' `reasoningContentEvent` b'firma mhux vojta jippreservaw din l-attività ta' raġunament permezz tal-eżekutur bħala delta `reasoning_content` vojta. Il-firma ma tintbagħatx. Metadata, frames mhux kompluti u firem vojta ma jerġgħux jibdew il-baġit tal-kontenut; il-timeout indipendenti attiva-stream u l-kanċellazzjoni tal-klijent għadhom japplikaw (`open-sse/executors/kiro/reasoning.ts`).
 
@@ -121,7 +123,7 @@ Dawn jippersistu sakemm il-kredenzjali jinbidlu jew operatur jissettjahom mill-�
 
 ### Opt-out tat-tkessiħ għal kull konnessjoni (`disableCooling`, #2997)
 
-`providerSpecificData.disableCooling === true` iżomm konnessjoni routable permezz ta' kull falliment temporanju. L-iżball għadu rreġistrat (`lastError`, `errorCode`), iżda:
+`providerSpecificData.disableCooling === true` iżomm konnessjoni routable permezz ta 'kull falliment temporanju. L-iżball għadu rreġistrat (`lastError`, `errorCode`), iżda:
 
 - tkessiħ persistenti qatt ma jeħel: `buildMergedConnectionUpdate()` fi `src/lib/db/providers.ts` qatra `rateLimitedUntil` futur , `testStatus` transitorju (`unavailable` / `rate_limited`) u `backoffLevel` permezz `stripTransientCoolingForOptOut()` (`src/lib/db/providers/coolingOptOut.ts`), liema kittieb ipproduċihom; `setConnectionRateLimitUntil()` huwa no-op;
 - l-abilitazzjoni tal-bandiera tikklerja dak li kien diġà ppersisti, u `clearCoolingForOptedOutConnections()` jiknes ringieli bħal dawn fl-istartjar;
@@ -206,12 +208,12 @@ Gwardji tar-rigressjoni: `tests/unit/banked-reset-policy.test.ts`, `tests/unit/b
 
 - TTL riżoluzzjoni: `src/sse/services/sessionAffinityPin.ts::resolveSessionAffinityTtlMs()`
 - Pin selection/creation: `src/sse/services/sessionAffinityPin.ts::selectSessionAffinityConnection()`
-- Pinnijiet ġodda: `fill-first`, `priority` u `cost-optimized` pin sessjoni ġdida għall-ewwel kont eliġibbli f'ordni ta' prijorità (taqbeż il-kontijiet fil-limitu tal-konkorrenza tagħhom), sabiex prijoritajiet aktar baxxi jibqgħu failover biss. L-istrateġiji tal-kont l-oħra jpinġuh mal-kont l-inqas użat reċentement (`startsNewSessionsOnLru()`).
-- Estrazzjoni ta' header (ġeneriku, kwalunkwe fornitur): `src/sse/services/auth.ts::extractSessionAffinityKey()`
+- Pinnijiet ġodda: `fill-first`, `priority` u `cost-optimized` pin sessjoni ġdida għall-ewwel kont eliġibbli f'ordni ta' prijorità (taqbeż il-kontijiet fil-limitu tal-konkorrenza tagħhom), sabiex prijoritajiet aktar baxxi jibqgħu failover biss. `expiry-first` ma `expiryFirstOrder: "deadline"` pins lill-kont li l-kwota tiegħu reset l-ewwel. L-istrateġiji l-oħra tal-kont, u `expiry-first` fl-ordni `rate` awtomatika tiegħu, pinha lill-kont li ntuża l-inqas reċentement (`startsNewSessionsOnLru()`).
+- Estrazzjoni tal-header (ġeneriku, kwalunkwe fornitur): `src/sse/services/auth.ts::extractSessionAffinityKey()`
 - Tabella tal-pin persistenti: `sessionAccountAffinity` (`src/lib/db/sessionAccountAffinity.ts`)
 - Setting: `sessionAffinityTtlMs` ( TTL globali f'ms, `0` disables) — `src/lib/db/settings.ts`. Imsemmi mill-ġdid mill-Codex- `codexSessionAffinityTtlMs` biss mill-migrazzjoni `124_generic_session_affinity_ttl.sql`, li jġorr fuq kwalunkwe Codex TTL konfigurat qabel bħala l-inadempjenza l-ġdida.
 
-Qabel #7274, `resolveSessionAffinityTtlMs()` hard-baled għal `0` għal kull fornitur ħlief `codex`, għalhekk l-issettjar TTL (u l-headers tas-sessjoni) ma kellu l-ebda effett imkien ieħor minkejja li l-mekkaniżmu tal-pinning u l-estrazzjoni tal-header kienu diġà agnostiċi għall-fornitur. It-tiswija neħħa dak ir-ritorn kmieni; l- TTL issa japplika b'mod uniformi għal kull fornitur darba stabbilit globalment 'il fuq minn `0`.
+Qabel #7274, `resolveSessionAffinityTtlMs()` hard-baled għal `0` għal kull fornitur ħlief `codex`, għalhekk l-issettjar TTL (u l-headers tas-sessjoni) ma kellu l-ebda effett imkien ieħor minkejja li l-mekkaniżmu tal-pinning u l-estrazzjoni tal-header kienu diġà agnostiċi għall-fornitur. It-tiswija neħħiet dak ir-ritorn kmieni; l- TTL issa japplika b'mod uniformi għal kull fornitur darba stabbilit globalment 'il fuq minn `0`.
 
 It-tliet headers tal-affinità tas-sessjoni qatt ma jintbagħtu upstream — executors jibnu l-headers upstream tagħhom stess mill-bidu aktar milli jgħaddu headers tal-klijenti, għalhekk dan jibqa' id ta' korrelazzjoni interna biss.
 

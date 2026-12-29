@@ -104,7 +104,8 @@ Powtórka jest włączona, gdy `requiresReasoningReplay(provider, model)` zwraca
 - `/(deepseek|zen\/deepseek)-v4/i`
 - `/kimi[-/]k\d/i`
 - `/qwq/i`
-- `/qwen.*think/i`
+- `/qwen(?!.*nothink).*think/i`
+- `/(?:^|\/)qwen[-/]?4(?=$|[-./])(?!.*nothink)/i` (Qwen4 zachowanie_myślenia; warianty `-nothink` pozostają wykluczone)
 - `/glm.*think/i`
 - `/^mimo[-.]?v\d/i`
 
@@ -157,11 +158,12 @@ Pamięć podręczna udostępnia dwa punkty końcowe w obszarze `src/app/api/cach
 ## Uwagi operacyjne
 
 - **Posprzątać:** `cleanupReasoningCache()` usuwa wygasłe wpisy pamięci i uruchamia `DELETE FROM reasoning_cache WHERE expires_at <= unixepoch('now')`. Pracownicy kontroli stanu zdrowia dzwonią pod ten numer okresowo.
-- **Odzyskiwanie po awarii:** Po ponownym uruchomieniu pamięć jest pusta, ale DB nadal przechowuje niewygasłe wpisy. Pierwszym wyszukiwaniem danego `tool_call_id` jest trafienie DB ; kolejne wyszukiwania to trafienia w pamięć.
+- **Odzyskiwanie po awarii:** Po ponownym uruchomieniu pamięć jest pusta, ale DB nadal przechowuje niewygasłe wpisy. Pierwsze wyszukiwanie danego `tool_call_id` jest trafieniem DB ; kolejne wyszukiwania to trafienia w pamięć.
 - **Uwaga dotycząca aktualizacji:** wpisy, które przetrwały przed zmianą przestrzeni nazw provider/model korzystają z poprzedniego skrótu i nie są już zgodne; pozostają w SQLite aż do wygaśnięcia ich 2 godzin TTL, a następnie są oczyszczane.
 - **Bez rozumowania, bez pamięci podręcznej:** `cacheReasoningFromAssistantMessage` zwraca `0` gdy wiadomość asystenta nie zawiera pola `reasoning_content` / `reasoning`, więc niemyślące odpowiedzi nic nie kosztują.
 - **Zapis też jest zamknięty:** obie strony wywołujące w `chatCore.ts` (nie przesyłające strumieniowo i przesyłające strumieniowo) wywołują `cacheReasoningFromAssistantMessage()` tylko wtedy, gdy `requiresReasoningReplay(provider, model)` to `true` — to samo predykuje kontrole strony odczytu. Instalacje, które nigdy nie dotykają dostawcy powtórek, przestają płacić za zapis, aktualizację indeksu i try/catch za każdą uzasadnioną odpowiedź.
 - **Dostawcy nierygorystyczny:** Gdy `requiresReasoningReplay` to `false`, a formatem docelowym jest OpenAI, tłumacz** paski** jakiekolwiek pole `reasoning_content` z wiadomości wychodzących — OpenAI Chat Completions nie akceptuje tego.
+- **Oportunistyczna ochrona Qwen4:** Domyślnie `preserve_thinking` w Qwen4 jest włączone, a NVIDIA/Inferway akceptuje `reasoning_content` z powrotem przy kolejnych obrotach narzędzia. Modele te przechowują prawdziwe rozumowanie client/translated lub przechwycone w historii narzędzi w formacie OpenAI i odtwarzają myślenie z pamięci podręcznej w historii narzędzi docelowych Claude, podczas gdy warianty `-nothink` pozostają wykluczone, a nieścisłe hosty nie otrzymują syntetycznego symbolu zastępczego w przypadku braku pamięci podręcznej dla któregokolwiek formatu docelowego.
 
 ## Własność niejasno rozumująca Muse
 

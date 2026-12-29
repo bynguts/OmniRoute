@@ -10,24 +10,24 @@ Guia completo para configurar provedores, criar combos, integrar ferramentas de 
 
 ---
 
-## Sumário
+## Índice
 
-- [Visão Geral dos Preços](#-pricing-at-a-glance)
-- [Casos de Uso](#-use-cases)
-- [Configuração de Provedores](#-provider-setup)
-- [Integração com CLI](#-cli-integration)
+- [Resumo de preços](#-pricing-at-a-glance)
+- [Casos de uso](#-use-cases)
+- [Configuração do provedor](#-provider-setup)
+- [Integração CLI](#-cli-integration)
 - [Implantação](#-deployment)
 - [Modelos Disponíveis](#-available-models)
-- [Recursos Avançados](#-advanced-features)
-- [Roteamento Automático (Configuração Zero)](#-auto-routing-zero-config)
-- [Integração com MCP e A2A](#-mcp--a2a-integration)
-- [Sistema de Skills](#-skills-system)
-- [Sistema de Memória](#-memory-system)
+- [Recursos avançados](#-advanced-features)
+- [Roteamento automático (configuração zero)](#-auto-routing-zero-config)
+- [Integração MCP e A2A](#-mcp--a2a-integration)
+- [Sistema de habilidades](#-skills-system)
+- [Sistema de memória](#-memory-system)
 - [Webhooks](#-webhooks)
-- [Agentes na Nuvem](#-cloud-agents)
-- [Gerenciamento Programático](#-programmatic-management)
-- [CLI Interna](#-internal-cli)
-- [Aplicativo para Desktop (Electron)](#-desktop-application-electron)
+- [Agentes de nuvem](#️-cloud-agents)
+- [Gestão Programática](#️-programmatic-management)
+- [CLI interno](#-internal-cli)
+- [Aplicativo de desktop (Electron)](#️-desktop-application-electron)
 
 ---
 
@@ -533,60 +533,60 @@ export npm_config_fund=false
 export npm_config_audit=false
 
 do_build() {
-	# Determine target CPU arch for node-gyp
-	local _gyp_arch
-	case "$XBPS_TARGET_MACHINE" in
-		aarch64*) _gyp_arch=arm64 ;;
-		armv7*|armv6*) _gyp_arch=arm ;;
-		i686*) _gyp_arch=ia32 ;;
-		*) _gyp_arch=x64 ;;
-	esac
+  # Determine target CPU arch for node-gyp
+  local _gyp_arch
+  case "$XBPS_TARGET_MACHINE" in
+    aarch64*) _gyp_arch=arm64 ;;
+    armv7*|armv6*) _gyp_arch=arm ;;
+    i686*) _gyp_arch=ia32 ;;
+    *) _gyp_arch=x64 ;;
+  esac
 
-	# 1) Install all deps – skip scripts
-	NODE_ENV=development npm ci --ignore-scripts
+  # 1) Install all deps – skip scripts
+  NODE_ENV=development npm ci --ignore-scripts
 
-	# 2) Build the Next.js standalone bundle
-	npm run build
+  # 2) Build the Next.js standalone bundle
+  npm run build
 
-	# 3) Copy static assets into standalone
-	cp -r .next/static .next/standalone/.next/static
-	[ -d public ] && cp -r public .next/standalone/public || true
+  # 3) Copy static assets into standalone
+  cp -r .next/static .next/standalone/.next/static
+  [ -d public ] && cp -r public .next/standalone/public || true
 
-	# 4) Compile better-sqlite3 native binding
-	local _node_gyp=/usr/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
-	(cd node_modules/better-sqlite3 && node "$_node_gyp" rebuild --arch="$_gyp_arch")
+  # 4) Compile better-sqlite3 native binding
+  local _node_gyp=/usr/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
+  (cd node_modules/better-sqlite3 && node "$_node_gyp" rebuild --arch="$_gyp_arch")
 
-	# 5) Place the compiled binding into the standalone bundle
-	local _bs3_release=.next/standalone/node_modules/better-sqlite3/build/Release
-	mkdir -p "$_bs3_release"
-	cp node_modules/better-sqlite3/build/Release/better_sqlite3.node "$_bs3_release/"
+  # 5) Place the compiled binding into the standalone bundle
+  local _bs3_release=.next/standalone/node_modules/better-sqlite3/build/Release
+  mkdir -p "$_bs3_release"
+  cp node_modules/better-sqlite3/build/Release/better_sqlite3.node "$_bs3_release/"
 
-	# 6) Remove arch-specific sharp bundles
-	rm -rf .next/standalone/node_modules/@img
+  # 6) Remove arch-specific sharp bundles
+  rm -rf .next/standalone/node_modules/@img
 
-	# 7) Copy pino runtime deps omitted by Next.js static analysis:
-	for _mod in pino-abstract-transport split2 process-warning; do
-		cp -r "node_modules/$_mod" .next/standalone/node_modules/
-	done
+  # 7) Copy pino runtime deps omitted by Next.js static analysis:
+  for _mod in pino-abstract-transport split2 process-warning; do
+    cp -r "node_modules/$_mod" .next/standalone/node_modules/
+  done
 }
 
 do_check() {
-	npm run test:unit
+  npm run test:unit
 }
 
 do_install() {
-	vmkdir usr/lib/omniroute/.next
-	vcopy .next/standalone/. usr/lib/omniroute/.next/standalone
+  vmkdir usr/lib/omniroute/.next
+  vcopy .next/standalone/. usr/lib/omniroute/.next/standalone
 
-	# Prevent removal of empty Next.js app router dirs by the post-install hook
-	for _d in \
-		.next/standalone/.next/server/app/dashboard \
-		.next/standalone/.next/server/app/dashboard/settings \
-		.next/standalone/.next/server/app/dashboard/providers; do
-		touch "${DESTDIR}/usr/lib/omniroute/${_d}/.keep"
-	done
+  # Prevent removal of empty Next.js app router dirs by the post-install hook
+  for _d in \
+    .next/standalone/.next/server/app/dashboard \
+    .next/standalone/.next/server/app/dashboard/settings \
+    .next/standalone/.next/server/app/dashboard/providers; do
+    touch "${DESTDIR}/usr/lib/omniroute/${_d}/.keep"
+  done
 
-	cat > "${WRKDIR}/omniroute" <<'EOF'
+  cat > "${WRKDIR}/omniroute" <<'EOF'
 #!/bin/sh
 export PORT="${PORT:-20128}"
 export DATA_DIR="${DATA_DIR:-${XDG_DATA_HOME:-${HOME}/.local/share}/omniroute}"
@@ -594,11 +594,11 @@ export APP_LOG_TO_FILE="${APP_LOG_TO_FILE:-false}"
 mkdir -p "${DATA_DIR}"
 exec node /usr/lib/omniroute/.next/standalone/server.js "$@"
 EOF
-	vbin "${WRKDIR}/omniroute"
+  vbin "${WRKDIR}/omniroute"
 }
 
 post_install() {
-	vlicense LICENSE
+  vlicense LICENSE
 }
 ```
 
@@ -641,7 +641,7 @@ Para obter a referência completa da variável de ambiente, consulte [README](..
 
 > A lista abaixo foi selecionada pelo `open-sse/config/providerRegistry.ts` para v3.8.0. Catálogos em nuvem (Gemini, OpenRouter, etc.) são sincronizados dinamicamente — para a abertura completa do catálogo ativo** Dashboard → Provedores → [provedor] → Modelos disponíveis** ou ligue para `GET /api/models/catalog`.
 >
-> Se a lista interna de um provedor tiver mudado, use** Importar de /modelos** nessa página (ou ative** Sincronização automática** ) para obter o catálogo upstream ativo. Isso foi verificado na v3.8.50 para LLM7.io (`gemini-3.1-flash-lite`) e UncloseAI (`solidrust/Hermes-3-Llama-3.1-8B-AWQ`); O acesso anônimo das polinizações permaneceu limitado pelo upstream durante a mesma passagem de teste.
+> Se a lista interna de um provedor tiver mudado, use** Importar do /models** nessa página (ou ative** Sincronização automática** ) para obter o catálogo upstream ativo. Isso foi verificado na v3.8.50 para LLM7.io (`gemini-3.1-flash-lite`) e UncloseAI (`solidrust/Hermes-3-Llama-3.1-8B-AWQ`); O acesso anônimo das polinizações permaneceu limitado pelo upstream durante a mesma passagem de teste.
 
 **Código Claude (`cc/`)** — Pro/Max OAuth: `cc/claude-opus-4-8`, `cc/claude-opus-4-7`, `cc/claude-opus-4-6`, `cc/claude-opus-4-5-20251101`, `cc/claude-sonnet-4-6`, `cc/claude-sonnet-4-5-20250929`, `cc/claude-haiku-4-5-20251001`
 
@@ -685,7 +685,7 @@ Para obter a referência completa da variável de ambiente, consulte [README](..
 
 **Gemini (Google Nuvem `gemini/`)** : Sincronizado ao vivo por chave API de Google — sem lista estática. Conecte uma chave em** Provedores → do painel** então use** Modelos Disponíveis** para importar o catálogo atual (por exemplo, `gemini/gemini-3-pro`, `gemini/gemini-3-flash`).
 
-#### Vertex AI com credenciais padrão do aplicativo
+### Vertex AI com credenciais padrão do aplicativo
 
 ADC está desativado por padrão. Defina `OMNIROUTE_VERTEX_ADC=true` no servidor primeiro: ele permite que uma conexão Vertex sem chave use a identidade Google Cloud do próprio host OmniRoute.
 
@@ -696,7 +696,7 @@ gcloud auth application-default login
 export GOOGLE_CLOUD_PROJECT=my-vertex-project
 ```
 
-Comece OmniRoute com esse ambiente. Em** Provedores → do painel** , adicione um** Vértice AI** ou** Parceiros Vertex AI** conexão. Deixe o campo de credencial em branco, insira um projeto Google Cloud ID se desejar substituir o projeto do servidor e escolha uma região. A região padrão é `us-central1`. Usar** Verificar** para confirmar se o servidor pode obter um token antes de salvar.
+Inicie OmniRoute com esse ambiente. Em** Provedores → do painel** , adicione um** Vértice AI** ou** Parceiros Vertex AI** conexão. Deixe o campo de credencial em branco, insira um projeto Google Cloud ID se desejar substituir o projeto do servidor e escolha uma região. A região padrão é `us-central1`. Usar** Verificar** para confirmar se o servidor pode obter um token antes de salvar.
 
 Uma chave API ou credencial de conta de serviço fornecida tem precedência. Quando o campo está em branco, OmniRoute verifica `GOOGLE_APPLICATION_CREDENTIALS` para uma conta de serviço ou arquivo JSON de usuário autorizado, depois o arquivo ADC local criado por gcloud e, em seguida, a conta de serviço anexada no Google Cloud. Execute gcloud onde o processo OmniRoute pode ler seu arquivo ADC. Para um servidor ou contêiner remoto, forneça credenciais nesse ambiente.
 
@@ -731,13 +731,13 @@ Ou use o Painel:** Provedores → [Provedor] Modelos personalizados →** .
 Notas:
 
 - Os provedores OpenRouter e OpenAI/Anthropic-compatible são gerenciados a partir de** Modelos Disponíveis** apenas. Adição manual, importação e sincronização automática estão na mesma lista de modelos disponíveis, portanto, não há uma seção separada de modelos personalizados para esses provedores.
-- O** Modelos personalizados** A seção destina-se a provedores que não expõem importações gerenciadas de modelos disponíveis.
+- O** Modelos personalizados** section is intended for providers that do not expose managed available-model imports.
 
 ### Anthropic integrado com um endpoint de mensagens personalizado
 
-Para enviar um integrado**Anthropic** Conexão de chave de API por meio de um gateway, edite a conexão, escolha** Avançado: substituir base URL** e insira o endpoint de mensagens completo do gateway, por exemplo `https://gateway.example/v1/messages?deployment=blue`. OmniRoute usa esse URL para solicitações e para verificação de conexão. Ele adiciona `beta=true` somente quando a consulta não tem parâmetro `beta` e deixa o restante da consulta como está escrito, para que um URL assinado continue funcionando. Um URL que não analisa, ou que não é `http` ou `https`, falha na solicitação em vez de voltar para `api.anthropic.com`.
+Para enviar um integrado**Anthropic** API-key connection through a gateway, edit the connection, choose** Avançado: substituir base URL** , and enter the gateway's complete Messages endpoint, for example `https://gateway.example/v1/messages?deployment=blue`. OmniRoute uses that URL for requests and for the connection check. It adds `beta=true` only when the query has no `beta` parameter and leaves the rest of the query as written, so a signed URL keeps working. A URL that does not parse, or that is not `http` or `https`, fails the request instead of falling back to `api.anthropic.com`.
 
-O endpoint se aplica apenas a chaves API. Um token OAuth Claude (`sk-ant-oat…`) nesta conexão mantém o próprio endpoint do Anthropic. Os tokens de configuração pertencem ao provedor de código Claude, consulte [Código Claude com um token `claude setup-token`](../providers/CLAUDE_CODE_SETUP_TOKEN.md).
+O endpoint se aplica apenas a chaves API. A Claude OAuth token (`sk-ant-oat…`) on this connection keeps Anthropic's own endpoint. Setup tokens belong on the Claude Code provider, see [Claude Code with a `claude setup-token` token](../providers/CLAUDE_CODE_SETUP_TOKEN.md).
 
 ### Provedores personalizados compatíveis com OpenAI
 
@@ -745,16 +745,16 @@ Qualquer gateway que fale o OpenAI API (um proxy auto-hospedado, vLLM, um agrega
 
 1. **Provedores → Adicionar OpenAI Compatível** .
 2. **Nome** : um rótulo de exibição para o nó.
-3. **Prefixo** : o nome do roteamento. Os clientes chamam os modelos como `<prefix>/<model>`, portanto, um nó com prefixo `mygw` atende `mygw/gpt-4o-mini`. Obrigatório; não há restrição de caracteres.
-4. **Tipo API** : a família de endpoints que o gateway atende (conclusões de bate-papo, respostas, incorporações, áudio, imagens).
-5. **Base URL** : a raiz API, até `/v1` inclusive (por exemplo `https://gateway.example.com/v1`), não o caminho `/chat/completions` completo. Gateways com caminhos não padrão os definem em** Configurações avançadas** (caminho do bate-papo, caminho dos modelos).
+3. **Prefixo** : o nome do roteamento. Clients call models as `<prefix>/<model>`, so a node with prefix `mygw` serves `mygw/gpt-4o-mini`. Obrigatório; não há restrição de caracteres.
+4. **Tipo API** : the endpoint family the gateway serves (Chat Completions, Responses, Embeddings, audio, images).
+5. **Base URL** : the API root, up to and including `/v1` (for example `https://gateway.example.com/v1`), not the full `/chat/completions` path. Gateways com caminhos não padrão os definem em** Configurações avançadas** (caminho do bate-papo, caminho dos modelos).
 6. O** Chave API (para verificação)** campo apenas testa a conexão. Após criar o nó, abra-o e use** Adicionar conexão** para armazenar a chave que as solicitações usarão.
 
 O nó obtém um id interno no formato `openai-compatible-<apiType>-<uuid>`; você nunca precisa digitá-lo, o prefixo é o nome público.
 
 #### Prefixos reservados
 
-Um prefixo não pode ser o id ou alias de um provedor integrado (por exemplo `openai`, `cf`), nem o id de um provedor desativado. O resolvedor de modelo verifica ids e aliases integrados antes dos nós personalizados, de modo que um nó usando um desses prefixos nunca receberia tráfego: `<prefix>/model` iria para o provedor integrado ou falharia no fechamento se esse provedor fosse desativado. A criação ou edição de um nó com esse prefixo é rejeitada com:
+A prefix cannot be the id or alias of a built-in provider (for example `openai`, `cf`), nor the id of a retired provider. O resolvedor de modelo verifica ids e aliases integrados antes dos nós personalizados, de modo que um nó usando um desses prefixos nunca receberia tráfego: `<prefix>/model` iria para o provedor integrado ou falharia no fechamento se esse provedor fosse desativado. Creating or editing a node with such a prefix is rejected with:
 
 ```text
 prefix: "<prefix>" is a reserved provider prefix — choose a different prefix (reserved ids/aliases cannot be used for custom nodes because requests like <prefix>/model route to a built-in provider or fail closed when retired)
@@ -764,11 +764,11 @@ Escolha um prefixo distinto (`mygw`, `acme-proxy`). Se as solicitações para um
 
 #### Opções de gateway por conexão
 
-Essas chaves vão para o `providerSpecificData` de uma conexão (por exemplo, via `PUT /api/providers/{id}`):
+These keys go in a connection's `providerSpecificData` (for example via `PUT /api/providers/{id}`):
 
-- `toolNameMaxLength` (inteiro, 1–1024) — para conexões compatíveis com formato de bate-papo OpenAI cujo gateway rejeita nomes de ferramentas longos. Nomes mais longos são enviados como aliases curtos e restaurados na resposta. OpenAI, Azure OpenAI, Azure AI Foundry, Mistral, NVIDIA, OpenCode Zen/Go e Muse Code já alias de nomes com mais de 64 caracteres sem configuração. Um valor de conexão substitui o padrão Azure OpenAI /Azure AI Foundry (uma conexão do Azure atrás de um gateway mais rigoroso) e define o limite para um nó compatível personalizado; OpenAI, Mistral, NVIDIA, OpenCode Zen/Go e Muse Code mantêm seu limite de registro e o ignoram.
-- `quotaEndpoint` — o endpoint quota/credits do gateway, leia a faixa de cota do painel e o roteamento com reconhecimento de cota. Funciona em conexões compatíveis com OpenAI e Anthropic; a forma completa está documentada em `open-sse/services/usage/openaiCompatible.ts`.
-- `cache.cacheControlPassthrough`: configure-o como `"openai-format"` para manter os marcadores `cache_control` do cliente em solicitações no formato OpenAI, para upstreams que os aceitam, como LiteLLM ou proxies compatíveis com Anthropic. Está desativado por padrão. Conexões compatíveis com OpenAI também o possuem no painel, como** Passagem de controle de cache** nas caixas de diálogo Adicionar e Editar conexão. Essa opção não é suficiente por si só. Com** Controle de cache do cliente** em automático (o padrão), os marcadores são mantidos apenas para solicitações de código Claude e somente quando a conexão também define `cache.supportsPromptCaching` como `true`, como no exemplo abaixo. Para mantê-los para cada cliente, escolha** Sempre preservar** em vez de. `PUT` substitui todo o objeto `cache`, então envie ambas as chaves.
+- `toolNameMaxLength` (integer, 1–1024) — for OpenAI chat-format compatible connections whose gateway rejects long tool names. Longer names are sent as short aliases and restored in the response. OpenAI, Azure OpenAI, Azure AI Foundry, Mistral, NVIDIA, OpenCode Zen/Go and Muse Code already alias names over 64 characters with no setting. Um valor de conexão substitui o padrão Azure OpenAI /Azure AI Foundry (uma conexão do Azure atrás de um gateway mais rigoroso) e define o limite para um nó compatível personalizado; OpenAI, Mistral, NVIDIA, OpenCode Zen/Go and Muse Code keep their registry limit and ignore it.
+- `quotaEndpoint` — the gateway's quota/credits endpoint, read for the dashboard quota strip and quota-aware routing. Works on both OpenAI- and Anthropic-compatible connections; a forma completa está documentada em `open-sse/services/usage/openaiCompatible.ts`.
+- `cache.cacheControlPassthrough`: configure-o como `"openai-format"` para manter os marcadores `cache_control` do cliente em solicitações no formato OpenAI, para upstreams que os aceitam, como LiteLLM ou proxies compatíveis com Anthropic. Está desativado por padrão. Conexões compatíveis com OpenAI também o possuem no painel, como** Passagem de controle de cache** nas caixas de diálogo Adicionar e Editar conexão. Essa opção não é suficiente por si só. Com** Controle de cache do cliente** em automático (o padrão), os marcadores são mantidos apenas quando a conexão também define `cache.supportsPromptCaching` como `true`, como no exemplo abaixo. Para mantê-los sem essa chave, deixe o passthrough ativado e configure** Controle de cache do cliente** para** Sempre preservar** . `PUT` substitui todo o objeto `cache`, então envie ambas as chaves.
 
 ```json
 {
@@ -1056,7 +1056,7 @@ OmniRoute implementa resiliência em nível de provedor com cinco componentes:
 
 ### Exportação/importação de banco de dados
 
-Gerenciar backups de banco de dados em** Configurações do painel → Sistema e armazenamento →** .
+Gerenciar backups de banco de dados em** Painel → Configurações → Sistema e armazenamento** .
 
 | Ação                        | Descrição                                                                                                                                                                       |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1142,10 +1142,10 @@ Content-Type: multipart/form-data
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@audio.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
-`deepgram/nova-3` é a rota nativa do Deepgram e precisa de uma chave Deepgram API. Se apenas OpenRouter estiver configurado, use `openrouter/deepgram/nova-3`.
+O prefixo escolhe o provedor. Quando esse provedor não tem chave, a solicitação vai para o primeiro provedor conectado que lista o mesmo modelo, então `deepgram/nova-3` passa por OpenRouter se apenas OpenRouter tiver uma chave.
 
 **Fala para Texto (transcrição)** fornecedores:
 
@@ -1156,6 +1156,10 @@ curl -X POST http://localhost:20128/v1/audio/transcriptions \
 - `nvidia/` (periquito, canário)
 - `huggingface/` (variantes de sussurro)
 - `qwen/`
+- `lemonfox/` (sussurro large-v3)
+- `speechflow/` (lê o áudio como inglês, a menos que a solicitação nomeie um idioma)
+- `voicegain/` (até 60 segundos de áudio)
+- `google-cloud-speech/` (cerca de um minuto de áudio e nada MP3)
 
 **Conversão de texto para fala (`POST /v1/audio/speech`)** fornecedores:
 
@@ -1173,6 +1177,8 @@ curl -X POST http://localhost:20128/v1/audio/transcriptions \
 - `xiaomi-mimo/`
 - `coqui/`, `tortoise/`
 - `qwen/`
+- `speechify/`, `lemonfox/`, `unreal-speech/`, `rime/`
+- `typecast/`, `camb-ai/`, `smallest-ai/`, `google-cloud-tts/`
 
 Formatos de áudio suportados para transcrição: `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`. Os formatos de saída TTS dependem do provedor (mp3, wav, opus, pcm, mulaw).
 
@@ -1247,19 +1253,19 @@ O roteador automático é totalmente descrito em [AUTO-COMBO.md](../routing/AUTO
 
 ---
 
-## 🔌 Integração com MCP e A2A
+## Integração 🔌 MCP e A2A
 
-O OmniRoute é tanto um **servidor MCP** (Model Context Protocol) quanto um **servidor A2A** (JSON-RPC 2.0 entre agentes). Qualquer IDE ou host de agentes compatível com MCP pode chamar as ferramentas do OmniRoute diretamente — nenhum wrapper adicional é necessário.
+OmniRoute é ao mesmo tempo um** servidor MCP** (Protocolo de Contexto Modelo) e um** servidor A2A** (JSON-RPC 2.0 de agente para agente). Qualquer IDE ou host de agente compatível com MCP pode chamar ferramentas OmniRoute diretamente — sem necessidade de wrapper extra.
 
-### Transportes MCP
+### transporte MCP
 
 - **SSE**: `http://localhost:20128/api/mcp/sse`
-- **HTTP com streaming**: `http://localhost:20128/api/mcp/stream`
-- **stdio**: `omniroute --mcp` (para plugins de IDE que preferem stdio)
+- **HTTP transmitível** : `http://localhost:20128/api/mcp/stream`
+- **estúdio** : `omniroute --mcp` (para plug-ins IDE que preferem stdio)
 
-### Conectar o Claude Desktop
+### Conecte Claude Desktop
 
-Edite `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) ou o equivalente no Windows/Linux:
+Edite `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) ou equivalente em Windows/Linux:
 
 ```json
 {
@@ -1272,13 +1278,13 @@ Edite `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) 
 }
 ```
 
-### Conectar o Cursor / Continue / MCP do VS Code
+### Conecte Cursor / Continuar / VS Código MCP
 
-Use a URL SSE `http://localhost:20128/api/mcp/sse` e uma chave de API Bearer gerada em **Painel → Chaves de API**.
+Use o SSE URL `http://localhost:20128/api/mcp/sse` e uma chave Bearer API gerada em** Chaves do painel → API** .
 
 ### Escopos
 
-Atualmente, o MCP define 32 escopos nomeados. Cada chave Bearer pode ser limitada a escopos específicos — consulte [MCP-SERVER.md](../frameworks/MCP-SERVER.md) para obter o inventário oficial de escopos e ferramentas e [A2A-SERVER.md](../frameworks/A2A-SERVER.md) para o esquema JSON-RPC.
+MCP define escopos nomeados. Cada chave Bearer pode ser limitada a escopos específicos — consulte [MCP-SERVER.md](../frameworks/MCP-SERVER.md) para o escopo oficial e inventário de ferramentas e [A2A-SERVER.md](../frameworks/A2A-SERVER.md) para o esquema JSON-RPC.
 
 ---
 

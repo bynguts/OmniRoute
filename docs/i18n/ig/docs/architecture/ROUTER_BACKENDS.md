@@ -84,7 +84,7 @@ na 17). Iji ọwara ọha rute ha na-enye `403` dịka e siri hazie ya.
 
 ## Axis B — relay routing backend (n'akụkụ izipu)
 
-Naanị ụzọ relay proxy `/api/v1/relay/chat/completions` na-ahọrọ azụ azụ izipu; isi `/api/v1/chat/completions` elu anaghị ajụ `routingBackend.ts`.
+Ụzọ proxy relay `/api/v1/relay/chat/completions` na-ahọrọ azụ azụ izipu. `/v1/chat/completions` na `/v1/messages` gụọ otu ntọala site na `src/shared/services/bifrost/bifrostRouting.ts` wee debe arịrịọ ụfọdụ na pipeline nke ala: lee [Bifrost endpoints](../frameworks/EMBEDDED-SERVICES.md#44-bifrost-endpoints-8-routes).
 
 - **Nhọrọ** (`resolveRelayRoutingBackend`): otu env zuru ụwa ọnụ toggle — `OMNIROUTE_RELAY_BACKEND` / `RELAY_ROUTING_BACKEND` ∈ {`ts`, `bifrost`, `auto`}. Ọ bụrụ na edoghị, `auto` mgbe ahaziri Bifrost + nyeere, ọzọ `ts`.
 - **Omume:**

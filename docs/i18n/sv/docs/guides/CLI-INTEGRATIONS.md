@@ -10,13 +10,12 @@ OmniRoute skickar en familj av `setup-*` -kommandon som konfigurerar en kodande 
 
 Katalogen och automationskommandona täcker olika uppsättningar verktyg:
 
-| Yta                            | Räkna            | Vad det betyder                                                                                                                            |
-| ------------------------------ | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Verktygskatalog                | 39               | Dokumenterade kodningsverktyg och agenter, inklusive manuella och IDE -integrationer                                                       |
-| `omniroute setup-omp`          | Oh My Pi (`omp`) | `~/.omp/agent/models.yml` (`providers.omniroute`, nyckel via env-var NAME) + valfri `modelRoles` sammanfoga till `~/.omp/agent/config.yml` | `--remote` `--api-key` `--model` `--role` `--roles-all` `--yes` `--dry-run` `--port` `--config-path` `--settings-path` `--backup` | Både |
-| `omniroute run <target>`       | 8                | Starta adaptrar som tillhandahåller målets slutpunkt, referenser och modell                                                                |
-| `omniroute configure <target>` | 12               | Interaktiva konfigurationsrecept uppbackade av `setup-*` -kommandon                                                                        |
-| `setup-*` -kommandon           | 16               | Registrerade inställningskommandon, inklusive guided/manual editor-inställning                                                             |
+| Yta                            | Räkna | Vad det betyder                                                                      |
+| ------------------------------ | ----- | ------------------------------------------------------------------------------------ |
+| Verktygskatalog                | 39    | Dokumenterade kodningsverktyg och agenter, inklusive manuella och IDE -integrationer |
+| `omniroute run <target>`       | 8     | Starta adaptrar som tillhandahåller målets slutpunkt, referenser och modell          |
+| `omniroute configure <target>` | 12    | Interaktiva konfigurationsrecept uppbackade av `setup-*` -kommandon                  |
+| `setup-*` kommandon            | 16    | Registrerade inställningskommandon, inklusive guided/manual editor-inställning       |
 
 Antalet återspeglar [verktygsmanifestet](../../config/cli-tools-manifest.json) och [kommandoregistret](../../bin/cli/commands/registry.mjs) 2026-11-17. En katalogpost innebär inte en startadapter. Se [CLI -verktygskatalogen](../reference/CLI-TOOLS.md) för hela inventeringen.
 
@@ -34,9 +33,9 @@ omniroute providers remove <connection-id> --yes
 
 För skript, föredra `--credential-stdin` eller `--credential-env`; `--credential` behålls för kontrollerad lokal användning. `providers remove` kräver `--yes` på en icke-interaktiv terminal, och alla fem kommandon respekterar det aktiva sammanhanget eller de globala `--base-url`/`--api-key` alternativen.
 
-Providerväljare avvisar tvetydiga ID prefix, namn eller leverantörsnamn; använd en fullständig anslutning ID när flera anslutningar matchar. Skapa och redigera kommandon läser tillbaka den sparade anslutningen, och borttagning verifierar att den inte längre är läsbar. En import hoppar över ett befintligt provider/name par. Importerade poster kan inte åsidosätta hanteringsslutpunkten, kontexten eller hanteringsuppgifterna som tillhandahålls till CLI.
+Providerväljare avvisar tvetydiga ID prefix, namn eller leverantörsnamn; använd en fullständig anslutning ID när flera anslutningar matchar. Skapa och redigera kommandon läser tillbaka den sparade anslutningen och borttagning verifierar att den inte längre är läsbar. En import hoppar över ett befintligt provider/name par. Importerade poster kan inte åsidosätta hanteringens slutpunkt, kontext eller hanteringsuppgifter som tillhandahålls till CLI.
 
-För engångshandskrivna grundinställningar för de två rikaste integrationerna, se djupdykningarna per verktyg:
+För den engångshandskrivna basinställningen av de två rikaste integrationerna, se djupdykningarna per verktyg:
 
 - [Claude -kodkonfiguration](./CLAUDE-CODE-CONFIGURATION.md)
 - [Codex CLI -konfiguration](./CODEX-CLI-CONFIGURATION.md)
@@ -47,7 +46,7 @@ För engångshandskrivna grundinställningar för de två rikaste integrationern
 
 ## Mästarbord
 
-Varje kommando hedrar** aktivt sammanhang** (ställ in med `omniroute connect`, se [Fjärrläge](./REMOTE-MODE.md) ) eller explicita `--remote <url> --api-key <key>` flaggor. "Local vs remote" nedan betyder: utan flaggor riktar den sig mot `http://localhost:20128`; med `--remote` (eller en aktiv fjärrkontext) konfigurerar den den servern som backend och skriver konfigurationen lokalt. Katalogbaserade recept hämtar också modeller från den servern.
+Varje kommando hedrar** aktivt sammanhang** (ställ med `omniroute connect`, se [Fjärrläge](./REMOTE-MODE.md) ) eller explicita `--remote <url> --api-key <key>` flaggor. "Local vs remote" nedan betyder: utan flaggor riktar den sig mot `http://localhost:20128`; med `--remote` (eller en aktiv fjärrkontext) konfigurerar den den servern som backend och skriver konfigurationen lokalt. Katalogbaserade recept hämtar också modeller från den servern.
 
 | Kommando                   | Verktyg                        | Vad den skriver                                                                                                                                                       | Nyckelflaggor                                                                                                                              | Lokal vs fjärrkontroll |
 | -------------------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------- |
@@ -67,6 +66,7 @@ Varje kommando hedrar** aktivt sammanhang** (ställ in med `omniroute connect`, 
 | `omniroute setup-gemini`   | Gemini CLI (native Gemini API) | `~/.gemini/settings.json` — auth val och modell; `~/.gemini/.env` — nyckel, serverrot och Gemini -miljö                                                               | `--remote` `--context` `--api-key` `--model` `--yes` `--dry-run` `--port` `--gemini-home` `--settings-path` `--env-path`                   | Både                   |
 | `omniroute setup-5dive`    | 5dive (agentflotta)            | Ingenting under `$HOME` — skriver ett 5dive** auth-profil** (`/var/lib/5dive/auth-profiles/<name>/`) via `5dive agent auth set`; root-only, körs på flottans värd     | `--remote` `--api-key` `--model` `--auth-profile` `--agent` `--byo-provider` `--fivedive-bin` `--no-sudo` `--yes` `--dry-run` `--port`     | Både                   |
 | `omniroute setup-whycodes` | WhyCodes                       | WhyCodes `config.toml` (`[providers.omniroute]` + `[default_model]`); sökvägen är `$WHYCODES_HOME/config.toml` eller `~/.whycodes/config.toml`                        | `--remote` `--api-key` `--model` `--yes` `--dry-run` `--port` `--config-path`                                                              | Både                   |
+| `omniroute setup-omp`      | Oh My Pi (`omp`)               | `~/.omp/agent/models.yml` (`providers.omniroute`, nyckel via env-var NAME) + valfri `modelRoles` sammanfoga till `~/.omp/agent/config.yml`                            | `--remote` `--api-key` `--model` `--role` `--roles-all` `--yes` `--dry-run` `--port` `--config-path` `--settings-path` `--backup`          | Både                   |
 | `omniroute run <target>`   | Runtime launch (generisk)      | Ingenting — spawn `claude`/`codex`/`aider`/`goose`/`opencode`/`qwen`/`gemini`/`whycodes` med rätt env och args; Qwen och Gemini använder ett tillfälligt isolerat hem | `--remote` `--base-url` `--context` `--provider` `--model` `--api-key` `--api-key-env` `--dry-run` `--json` `--port` `--profile` `--token` | Både                   |
 | `omniroute launch`         | Claude kod                     | Ingenting — skapar `claude` med `ANTHROPIC_BASE_URL`/`ANTHROPIC_AUTH_TOKEN` injicerade                                                                                | `--remote` `--api-key` `--token` `--profile` `--port`                                                                                      | Både                   |
 | `omniroute launch <tool>`  | Alla startbara verktyg         | Inget i din egen konfiguration: per-lanseringskonfiguration i en privat temp dir, en sessionstoken                                                                    | `--model` `--all-models` `--list` `--remote` `--port` `--api-key` `--profile` `--dry-run` `--json`                                         | Både                   |
@@ -95,11 +95,11 @@ omniroute configure whycodes
 omniroute configure omp          # per-role model picker, then delegates to setup-omp
 ```
 
-`configure` delegerar för närvarande till de testade recepten för `codex`, `claude`, `opencode`, `qwen`, `gemini`, `aider`, `goose`, `cline`, `continue`, `kilo`, `5dive`, `whycodes` och `omp`. Katalogposter för endast IDE, MITM och endast guide förblir explicita `setup-*`/manual-flöden och presenteras inte som startbara mål.
+`configure` delegerar för närvarande till de testade recepten för `codex`, `claude`, `opencode`, `qwen`, `gemini`, `aider`, `goose`, `cline`, `continue`, `kilo`, `5dive`, `whycodes` och `omp`. Katalogposter för endast IDE, MITM och endast guide förblir explicita `setup-*` /manual flöden och presenteras inte som startbara mål.
 
 > `setup-opencode` är** lätt openai-kompatibel** OpenCode integration. Det finns också en rikare plugin-integration — `omniroute setup opencode` — som installerar `@omniroute/opencode-plugin`. De är olika kommandon; tabellen ovan dokument `setup-opencode`.
 >
-> Insticksprogrammet kommer i två paket, ett per OpenCode major, eftersom de två laddarna förväntar sig olika ingångspunkter: `@omniroute/opencode-plugin` för OpenCode v1 och `@omniroute/opencode-plugin-v2` för OpenCode v2. V2-paketet är nytt (`0.1.0`) och följer ett värdkontrakt som fortfarande rör sig, så det läser formen OpenCode -frön in i katalogutkastet istället för att anta ett. Installera den genom att lägga till en `plugins` post till `opencode.json`; `omniroute setup opencode` installerar fortfarande v1-paketet. Alternativ och referensuppslagsordningen finns i paketet README.
+> Insticksprogrammet kommer i två paket, ett per OpenCode major, eftersom de två laddarna förväntar sig olika ingångspunkter: `@omniroute/opencode-plugin` för OpenCode v1 och `@omniroute/opencode-plugin-v2` för OpenCode v2. V2-paketet är nytt (`0.1.0`) och följer ett värdkontrakt som fortfarande rör sig, så det läser in formen OpenCode -frön i katalogutkastet istället för att anta ett. Installera den genom att lägga till en `plugins` post till `opencode.json`; `omniroute setup opencode` installerar fortfarande v1-paketet. Alternativ och referensuppslagsordningen finns i paketet README.
 
 ---
 
@@ -109,10 +109,10 @@ OpenCode 2.x (markerad 2.4.5) läser ett valfritt `compatibility` block på varj
 
 | Miljö                                 | Ställ in den för                                                                    | Vad OmniRoute gör med det                                                                                                                                                                                                                                                                                                                                  |
 | ------------------------------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `reasoningField: "reasoning_content"` | Tänkande modeller som behöver sina resonemang skickade tillbaka, som DeepSeek, Kimi | OpenCode skickar resonemangsfältet på alla tidigare assistentmeddelanden. Detta slår också på `requireReasoning`, som OpenCode redan slår på för DeepSeek -modell-ID. OmniRoute behåller `reasoning_content` på tidigare verktygssamtal för leverantörer som behöver det.                                                                                  |
+| `reasoningField: "reasoning_content"` | Tänkande modeller som behöver sina resonemang skickade tillbaka, som DeepSeek, Kimi | OpenCode skickar resonemangsfältet på alla tidigare assistentmeddelanden. Detta aktiverar också `requireReasoning`, som OpenCode redan slår på för DeepSeek -modell-ID. OmniRoute håller `reasoning_content` på tidigare verktygssamtal för leverantörer som behöver det.                                                                                  |
 | `supportsPromptCacheKey: true`        | Modeller vars uppströms accepterar `prompt_cache_key`                               | OpenCode skickar sedan en stabil `prompt_cache_key`. OmniRoute behåller en nyckel som klienten skickade istället för att göra sin egen, använder den som affinitetsnyckel när en combo beställer mål för cacheträffar, och behåller den i OpenAI-formatet. Den tappar nyckeln för NVIDIA NIM. Lämna den oinställd när uppströms avvisar okända kroppsfält. |
 
-`cacheFormat` har ingen effekt för Claude modeller som serveras av OmniRoute i standardläget. OmniRoute placerar sina egna cache-brytpunkter på Claude förfrågningar och släpper `cache_control` -markörerna som OpenCode lägger till, eftersom den behåller klientmarkörer endast för Claude kod (och för explicita markörer på DigitalOcean mål). `Always Preserve Client Cache` inställningen ändrar det för leverantörer som accepterar markörer i OpenAI-format.
+`cacheFormat` har ingen effekt för Claude modeller som serveras av OmniRoute i standardläget. OmniRoute placerar sina egna cache-brytpunkter på Claude förfrågningar och släpper `cache_control` markörerna som OpenCode lägger till, eftersom den på Claude-formatmål behåller klientmarkörer endast för Claude kod (och för explicita markörer på DigitalOcean mål). Mål som accepterar markörer i OpenAI-format, såsom Bedrock och OpenRouter `anthropic/*` -modeller, behåller markörerna för varje klient.
 
 ```json
 {

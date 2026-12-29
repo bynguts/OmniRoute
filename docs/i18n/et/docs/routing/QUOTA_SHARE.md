@@ -402,7 +402,7 @@ resolveComboTargets / handleSingleModel
 
 `<time>` on ISO 8601 instant UTC. Seejärel kannab keeldumine `Retry-After`: terved sekundid kuni selle hetkeni pluss üks. Klient, kes ootab nii kaua, proovib uuesti kõige rohkem üks sekund pärast hetke. Kui hetk pole teada, ei sisalda keeldumine ei lauset ega päist. Absoluutne ülempiirist keeldumine ei hõlma kumbagi. Avalik kood jääb `quota_share_blocked`.
 
-Jagamisest keeldumine ei puuduta jagatud ühendust. See ei määra jahtumist, mudelilukku ega teenusepakkuja kaitselüliti riket ning basseini teisi võtmeid serveeritakse jätkuvalt. Kui kombinatsiooni iga sihtmärk keeldub oma osa võtmest, vastab kombinatsioon 429 ootamata. Selle vastuses on vihje `Retry-After`. Manustustee lõpetab keeldumise sama lausega ega saada `Retry-After`.
+Jagamisest keeldumine ei puuduta jagatud ühendust. See ei määra jahtumist, mudelilukku ega teenusepakkuja kaitselüliti riket ning basseini teisi võtmeid serveeritakse jätkuvalt. Kui kombinatsiooni iga sihtmärk keeldub oma osa võtmest, vastab kombinatsioon 429 ootamata. Selle vastuses on vihje `Retry-After`. Keeldumist `maxGlobalAttempts` ei arvestata, kui enne seda ei helistatud ühelegi teenusepakkujale. Seejärel jätab kombinatsioon ülejäänud päringu ajaks vahele teised samale ühendusele kinnitatud sihtmärgid, välja arvatud kaks erandit: mudelikork keeldub ainult ühest mudelist ja `fallbackOnlyOnQuotaExhaustion` ga sihtmärki küsitakse endiselt, kuna tema enda keeldumine võib kombinatsiooni peatada. Manustustee lõpetab keeldumise sama lausega ega saada `Retry-After`.
 
 ### POST konks (rekordiline tarbimine)
 
@@ -433,21 +433,20 @@ Karistust rakendatakse pärast kõiki muid punktiarvestuse tegureid. See vähend
 
 ## UI Läbikäik
 
-### `/dashboard/costs/quota-share` — Basseinide põhileht
+### `/dashboard/costs/quota-share` — Põhibasseinide leht
 
 Komponendid (kõik `src/app/(dashboard)/dashboard/costs/quota-share/` keeles):
 
-| Komponent              | Eesmärk                                                                     |
-| ---------------------- | --------------------------------------------------------------------------- |
-| `QuotaConceptCard`     | Sissejuhatav kaart, mis selgitab uutele kasutajatele kvoodi jagamist        |
-| `CreatePoolModal`      | Looge uus kvoodikogum (ühenduse + nimi + esialgsed jaotused)                |
-| `PoolCard`             | Kogumipõhine kokkuvõte: nimi, ühendus, jaotuste arv                         |
-| `DimensionBar`         | Dimensioonide kaupa virnastatud riba: iga võtme osakaal + globaalne kasutus |
-| `AllocationTable`      | Tabel tarbitud, õiglase osaga, deficit/surplus, laenulipuga                 |
-| `BurnRateChart`        | EMA põlemissageduse joondiagramm (laisk taasgraafikud `dynamic()` kaudu)    |
-| `EditAllocationsModal` | Redigeerige kogumi jaotuse kaalusid, ülemmäärasid ja eeskirju               |
-| `BorrowModeField`      | Laenamisrežiimi valija (`saturation` või `consent`) viisardis               |
-| `LendingBadge`         | Kirjutuskaitstud märk võtmel, mis laenab, ainult `consent` basseinides      |
+| Komponent          | Eesmärk                                                                     |
+| ------------------ | --------------------------------------------------------------------------- |
+| `QuotaConceptCard` | Sissejuhatav kaart, mis selgitab uutele kasutajatele kvoodi jagamist        |
+| `PoolWizard`       | Looge või muutke kogumit: konto, plaani limiidid, võtmed ja jaotused        |
+| `PoolCard`         | Kogumipõhine kokkuvõte: nimi, ühendus, jaotuste arv                         |
+| `DimensionBar`     | Dimensioonide kaupa virnastatud riba: iga võtme osakaal + globaalne kasutus |
+| `AllocationTable`  | Tabel tarbitud, õiglase osaga, deficit/surplus, laenulipuga                 |
+| `BurnRateChart`    | EMA põlemissageduse joondiagramm (laisk taasgraafikud `dynamic()` kaudu)    |
+| `BorrowModeField`  | Laenamisrežiimi valija (`saturation` või `consent`) viisardis               |
+| `LendingBadge`     | Kirjutuskaitstud märk võtmel, mis laenab, ainult `consent` basseinides      |
 
 Laenumärk näitab protsenti ja, kui see on määratud, tähtaega UTC koos tsooniga. See hindab tähtaega kasutamise hetkeseisu ajal. Aegunud või loetamatu tähtaeg kuvatakse kui `lending expired`.
 
@@ -459,11 +458,11 @@ Lehe konksud:
 
 Basseini viisardi võtmete sammul on `Show usage by member to key holders` kast. See määrab basseini `memberBreakdown` valiku (vt [Liikmete kasutamine](#member-usage) ). Selle all hoiatab viisard, et keegi, kes teab, mida üks võti kasutas, saab selle klahviga riba sobitada. Kui ruut on märgitud, siis see ütleb nii, kui sammus on loetletud vähem kui kolm või rohkem kui 20 klahvi, kuna ribad jäävad siis peidetuks. See loendab etapi võtmeid ega suuda öelda, milline neist saab taotlusi esitada.
 
-### `/dashboard/costs/quota-share/plans` — Pakkuja plaani konfiguratsioon
+### Pakkuja plaani konfiguratsioon
 
-- `ProviderPlanConfigClient.tsx`: rippmenüü pakkuja valimiseks, lahendatud plaani vaatamiseks (automaatne kataloogist või käsitsi alistamine) ja mõõtmete muutmiseks.
+- Puuliviisardi teine samm muudab basseini esimese ühenduse plaani mõõtmeid.
 - Muudatused kirjuta `PUT /api/quota/plans/[connectionId]`.
-- Kustutamine naaseb kataloogi või tühja plaani.
+- `DELETE` samal teel naaseb kataloogi või tühja plaani.
 
 ---
 

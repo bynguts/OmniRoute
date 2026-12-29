@@ -88,7 +88,7 @@ src/
 
 ### 3.1 `src/app/` — App Router
 
-App Router разкрива както таблото UI, така и public/management HTTP API. има** няма глобален междинен софтуер** — прихващането се извършва за всеки маршрут.
+App Router разкрива както таблото UI, така и public/management HTTP API. Има** няма глобален междинен софтуер** — прихващането се извършва за всеки маршрут.
 
 Сегменти от най-високо ниво под `src/app/`:
 
@@ -254,7 +254,7 @@ Route → CORS preflight → Zod body validation → optional auth
 | Модул             | Цел                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `a2a/`            | A2A протоколен сървър: `taskManager.ts`, `streaming.ts`, `taskExecution.ts`, `routingLogger.ts`, `skills/` (6 умения: анализ на разходите, доклад за здравето, откриване на доставчик, управление на квоти, интелигентно маршрутизиране, възможности за списък)                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `acp/`            | Протокол за контрол на агента: `index.ts`, `manager.ts`, `registry.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `acp/`            | Протокол за управление на агент: `index.ts`, `manager.ts`, `registry.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `api/`            | Вътрешни помощници API : `requireManagementAuth.ts`, `requireCliToolsAuth.ts`, `errorResponse.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `auth/`           | `managementPassword.ts` (нулиране на парола/хеширане)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `batches/`        | OpenAI Партиди API услуга (`service.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
@@ -308,7 +308,7 @@ Route → CORS preflight → Zod body validation → optional auth
 
 #### 3.2.1 `src/lib/db/`
 
-Singleton SQLite база данни (`getDbInstance()` в `core.ts`, WAL журналиране).** Never write raw SQL in routes or handlers** — go through these modules.
+Singleton SQLite база данни (`getDbInstance()` в `core.ts`, WAL журналиране).** Никога не пишете необработен SQL в маршрути или манипулатори** — премине през тези модули.
 
 ![Database schema overview (selected core tables)](../diagrams/exported/db-schema-overview.svg)
 
@@ -318,13 +318,13 @@ Singleton SQLite база данни (`getDbInstance()` в `core.ts`, WAL жур
 
 `migrations/` съдържа 281 версионирани `.sql` файла (идемпотентни, транзакционни) и се изпълнява от `migrationRunner.ts` при зареждане.
 
-Таблици, създадени през миграциите (общо 123):
+Някои от таблиците, които миграциите създават:
 
-`a`, `account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases`, `eval_runs`, `eval_suites`, `files`, `hourly_usage_summary`, `key_value`, `mcp_tool_audit`, `memories`, `model_combo_mappings`, `provider_connections`, `provider_key_limits`, `provider_nodes`, `proxy_assignments`, `proxy_logs`, `proxy_registry`, `quota_snapshots`, `reasoning_cache`, `registered_keys`, `request_detail_logs`, `routing_decisions`, `semantic_cache`, `session_account_affinity`, `skill_executions`, `skills`, `sync_tokens`, `tier_assignments`, `tier_config`, `upstream_proxy_config`, `usage_history`, `version_manager`, `webhooks` (plus FTS5 virtual tables for memory search).
+`account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases`, `eval_runs`, `eval_suites`, `files`, `hourly_usage_summary`, `key_value`, `mcp_tool_audit`, `memories`, `model_combo_mappings`, `provider_connections`, `provider_key_limits`, `provider_nodes`, `proxy_assignments`, `proxy_logs`, `proxy_registry`, `quota_snapshots`, `reasoning_cache`, `registered_keys`, `request_detail_logs`, `routing_decisions`, `semantic_cache`, `session_account_affinity`, `skill_executions`, `skills`, `sync_tokens`, `tier_assignments`, `tier_config`, `upstream_proxy_config`, `usage_history`, `version_manager`, `webhooks` (plus FTS5 virtual tables for memory search).
 
 ### 3.3 `src/domain/` — Домейн слой
 
-Domain services and evaluation contracts. Някои модули се извикват от пътя на жива заявка; others remain standalone contracts. Не предполагайте, че цялата тази директория е свободна от I/O или че промяната на всеки модул засяга производствения маршрут.
+Домейн услуги и договори за оценка. Някои модули се извикват от пътя на жива заявка; други остават самостоятелни договори. Не приемайте, че цялата тази директория е свободна от I/O или че промяната на всеки модул засяга производствения маршрут.
 
 Повърхностите на политиката на живо са `src/shared/utils/apiKeyPolicy.ts` и `src/sse/handlers/chat/resolvedModelPolicy.ts`. Боравенето с комбо на живо и целевата резолюция използват `open-sse/services/combo.ts`. Тестваните `policyEngine.ts` и `comboResolver.ts` договори, заедно с `src/lib/container.ts`, не са окабеляването на инспектирания път на заявката за чат. Дръжте ги отделно от тези активни повърхности, когато планирате промяна на маршрута.
 
@@ -532,28 +532,28 @@ bin/
 
 ## 7. `tests/`
 
-| Директория                                           | Тип                                                                                                                    |
-| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `tests/unit/`                                        | Модулни тестове чрез вградения инструмент за тестове на Node (1821 файла плюс поддиректории `api/`, `auth/`, `authz/`) |
-| `tests/integration/`                                 | Тестове между модули и за състоянието на БД                                                                            |
-| `tests/e2e/`                                         | Тестове на потребителския интерфейс с Playwright                                                                       |
-| `tests/e2e/protocol-clients.test.ts`                 | Цялостни тестове на протоколите MCP/A2A                                                                                |
-| `tests/translator/`                                  | Тестове, специфични за преводача                                                                                       |
-| `tests/security/`                                    | Регресионни тестове за сигурността                                                                                     |
-| `tests/load/`                                        | Тестове за натоварване и устойчивост                                                                                   |
-| `tests/golden-set/`                                  | Референтни резултати за регресионни тестове на преводача                                                               |
-| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | Помощни ресурси                                                                                                        |
+| Справочник                                           | Тип                                                                                                              |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `tests/unit/`                                        | Единични тестове чрез Node собствен тестов инструмент (1821 файла, плюс `api/`, `auth/`, `authz/` поддиректории) |
+| `tests/integration/`                                 | Междумодулни тестове за състояние + DB                                                                           |
+| `tests/e2e/`                                         | Playwright UI тестове                                                                                            |
+| `tests/e2e/protocol-clients.test.ts`                 | MCP/A2A протокол e2e                                                                                             |
+| `tests/translator/`                                  | Специфични тестове за преводача                                                                                  |
+| `tests/security/`                                    | Регресии на сигурността                                                                                          |
+| `tests/load/`                                        | Тестове за натоварване / стрес                                                                                   |
+| `tests/golden-set/`                                  | Референтни резултати за регресии на транслатора                                                                  |
+| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | поддръжка                                                                                                        |
 
-Често използвани команди:
+Общи команди:
 
-| Команда                                                  | Какво изпълнява                                                                    |
-| -------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `npm run test:unit`                                      | Всички `tests/unit/*.test.ts` чрез инструмента за тестове на Node (паралелност 10) |
-| `npm run test:vitest`                                    | Набор от тестове с Vitest (MCP, autoCombo, кеш)                                    |
-| `npm run test:e2e`                                       | Набор от UI тестове с Playwright                                                   |
-| `npm run test:protocols:e2e`                             | Цялостни тестове на протоколите MCP + A2A                                          |
-| `npm run test:coverage`                                  | Праг за покритие (≥60% редове/инструкции/функции/разклонения)                      |
-| `node --import tsx/esm --test tests/unit/<file>.test.ts` | Изпълнение на един файл                                                            |
+| командване                                                                                                                                    | Какво работи                                                           |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `npm run test:unit`                                                                                                                           | Всички `tests/unit/*.test.ts` чрез Node test runner (конкурентност 10) |
+| `npm run test:vitest`                                                                                                                         | Vitest пакет (MCP, autoCombo, кеш)                                     |
+| `npm run test:e2e`                                                                                                                            | Playwright UI пакет                                                    |
+| `npm run test:protocols:e2e`                                                                                                                  | MCP + A2A протокол e2e                                                 |
+| `npm run test:coverage`                                                                                                                       | Порта за покритие (≥ 60% lines/statements/functions/branches)          |
+| `node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<file>.test.ts` | Изпълнение на един файл                                                |
 
 ---
 

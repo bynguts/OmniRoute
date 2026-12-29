@@ -75,7 +75,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | ፋይል         | ዓላማ                                                            |
 | ----------- | -------------------------------------------------------------- |
 | `AGENTS.md` | ለእያንዳንዱ AI ረዳት ነጠላ የእውነት ምንጭ፡ የአውራጃ ስብሰባዎች፣ የጥራት በሮች፣ ሃርድ ደንቦች |
-| `CLAUDE.md` | ክላውድ ኮድ-የተወሰኑ ዴልታዎች; `AGENTS.md` ያስመጣል                         |
+| `CLAUDE.md` | Claude ኮድ-የተወሰኑ ዴልታዎች; `AGENTS.md` ያስመጣል                       |
 | `GEMINI.md` | ጌሚኒ-ተኮር ዴልታዎች; ወደ `AGENTS.md` ይመለሳሉ                            |
 
 የጎጆ አስጎብኚዎች ከሚገልጹት ኮድ ቀጥሎም አሉ `open-sse/services/AGENTS.md` እና `src/lib/db/AGENTS.md`.
@@ -113,10 +113,10 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | ----------------------------------------- | ----------------------------------------------------------------------------------- |
 | `eslint.config.mjs`                       | ዋና ESLint ጠፍጣፋ ውቅር (`npm run lint`፣ ከ `config/quality/eslint-suppressions.json` ጋር) |
 | `eslint.complexity-ratchets.config.mjs`   | በአንድ ESLint ማለፊያ ውስጥ ውስብስብነት እና የግንዛቤ-ውስብስብ ራትቼስ ጥቅም ላይ የሚውለው ራሱን የቻለ ውቅር           |
-| `eslint.complexity.config.mjs`            | ራሱን የቻለ ማዋቀር ከዋና `complexity` + `max-lines-per-function` ጋር ብቻ (በሙከራዎች ጥቅም ላይ የዋለ)  |
+| `eslint.complexity.config.mjs`            | ራሱን የቻለ ማዋቀር ከዋና `complexity` + `max-lines-per-function` (በሙከራዎች ጥቅም ላይ የዋለ)        |
 | `prettier.config.mjs` / `.prettierignore` | Prettier ደንቦች እና ማግለያዎች                                                             |
 | `.editorconfig`                           | የአርታዒ ነባሪዎች (ባለ2-ቦታ ገብ)                                                             |
-| `.markdownlint.json`                      | የምክር ምልክት ማድረጊያ lint (`npm run lint:md`)                                            |
+| `.markdownlint.json`                      | የማማከር ማርክ ሊንት (`npm run lint:md`)፣ በ `.markdownlint-cli2.jsonc` ውስጥ ይዘልላል           |
 | `.vale.ini`                               | የምክር ፕሮዝ ሊንት (`npm run lint:prose`)፣ መዝገበ ቃላት በ `.vale/`                            |
 
 ### ሙከራዎች, ግምገማ እና ሽፋን
@@ -262,14 +262,14 @@ API መንገዶች `Route → CORS → Zod validation → optional auth → pol
 
 ### `src/lib/db/` — የውሂብ ጎታ
 
-| መንገድ                  | ዓላማ                                                                                      |
-| --------------------- | ---------------------------------------------------------------------------------------- |
-| `db/core.ts`          | `getDbInstance()` singleton (WAL journaling)                                             |
-| `db/migrations/`      | የተቆጠሩ፣ ኃይለኛ `.sql` ፍልሰቶች (በሚጻፉበት ጊዜ 281 ፋይሎች፣ `check-migration-numbering.mjs` ጠባቂዎች ቁጥር) |
-| `db/migrationRunner/` | የስደት ሯጭ                                                                                  |
-| `db/adapters/`        | SQLite ነጂ አስማሚዎች (better-sqlite3፣ node:sqlite፣ bun:sqlite፣ sql.js)                       |
-| `db/repositories/`    | SQLite ማከማቻ አተገባበር (ኮምቦስ፣ የመጫወቻ ስፍራ ቅድመ-ቅምጦች፣ የማዞሪያ ውቅር)                                 |
-| `db/<domain>.ts`      | ወደ 213 የሚሆኑ የጎራ ሞጁሎች (አቅራቢዎች፣ ጥንብሮች፣ apiKeys፣ መቼቶች፣ አጠቃቀም፣…) — ሁልጊዜ እነዚህን በቀጥታ ያስመጣሉ።    |
+| መንገድ                  | ዓላማ                                                                                          |
+| --------------------- | -------------------------------------------------------------------------------------------- |
+| `db/core.ts`          | `getDbInstance()` singleton (WAL journaling)                                                 |
+| `db/migrations/`      | የተቆጠሩ፣ አቅም ያላቸው `.sql` ፍልሰቶች (በሚጻፉበት ጊዜ 281 ፋይሎች፣ `check-migration-numbering.mjs` ጠባቂዎች ቁጥር) |
+| `db/migrationRunner/` | የስደት ሯጭ                                                                                      |
+| `db/adapters/`        | SQLite ነጂ አስማሚዎች (better-sqlite3፣ node:sqlite፣ bun:sqlite፣ sql.js)                           |
+| `db/repositories/`    | SQLite ማከማቻ አተገባበር (ኮምቦስ፣ የመጫወቻ ስፍራ ቅድመ-ቅምጦች፣ የማዞሪያ ውቅር)                                     |
+| `db/<domain>.ts`      | ወደ 213 የሚሆኑ የጎራ ሞጁሎች (አቅራቢዎች፣ ጥንብሮች፣ apiKeys፣ መቼቶች፣ አጠቃቀም፣…) — ሁልጊዜ እነዚህን በቀጥታ ያስመጣሉ።        |
 
 ### `src/domain/`, `src/server/`, `src/shared/`
 
@@ -282,11 +282,11 @@ API መንገዶች `Route → CORS → Zod validation → optional auth → pol
 | `server/authz/`                                                | የፍቃድ ቧንቧ መስመር እና የመንገድ ጠባቂ (`routeGuard.ts`) — ተመልከት [AUTHZ_GUIDE.md](AUTHZ_GUIDE.md), [ROUTE_GUARD_TIERS.md](../security/ROUTE_GUARD_TIERS.md) |
 | `server/origin/`, `server/cors/`                               | Public/MCP/WS አመጣጥ መፍታት እና CORS — [CORS.md](../security/CORS.md) ይመልከቱ                                                                          |
 | `server/ws/`                                                   | የቀጥታ ዳሽቦርድ WebSocket አገልጋይ                                                                                                                      |
-| `shared/components/`                                           | ዳሽቦርድ ክፍሎች እና አስማሚዎች `packages/ui-kit` — ላይ [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) ይመልከቱ                                                          |
+| `shared/components/`                                           | ዳሽቦርድ አካላት እና አስማሚዎች በ `packages/ui-kit` — ላይ [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) ይመልከቱ                                                        |
 | `shared/constants/`                                            | የአቅራቢ ካታሎግ (`providers.ts`)፣ የማዞሪያ ስልቶች፣ CLI መሳሪያዎች፣ የአዶ ካርታ፣ የላይ ራስጌ መካድ፣…                                                                     |
 | `shared/validation/`                                           | Zod ንድፎችን እና የማረጋገጫ ረዳቶች                                                                                                                        |
 | `shared/utils/`                                                | የወረዳ ተላላፊ፣ የኤፒአይ-ቁልፍ ማረጋገጫ፣ የጊዜ ማብቂያዎችን ማምጣት፣ የባህሪ ባንዲራዎች፣…                                                                                     |
-| `shared/middleware/`, `network/`, `services/`, `hooks/`        | የውይይት መግቢያ ሚድልዌር፣ የአውታረ መረብ አጋዥዎች፣ የደንበኛ አገልግሎቶች፣ React መንጠቆዎች                                                                                  |
+| `shared/middleware/`, `network/`, `services/`, `hooks/`        | የቻት መግቢያ ሚድልዌር፣ የአውታረ መረብ አጋዥዎች፣ የደንበኛ አገልግሎቶች፣ React መንጠቆዎች                                                                                    |
 
 ---
 
@@ -557,11 +557,12 @@ PR `CHANGELOG.md` ከማርትዕ ይልቅ አንድ ቁራጭ ያክላል `fe
 
 ## `deploy/` — ኩበርኔትስ
 
-| መንገድ                                               | ዓላማ                                                                                 |
-| -------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `deploy/helm/omniroute/`                           | Helm ገበታ (`Chart.yaml`፣ `values.yaml`፣ የማሰማራት አብነቶች፣ አገልግሎት፣ መግቢያ፣ PVC፣ ሚስጥር፣ ማዋቀር) |
-| `deploy/kubernetes/base/`                          | መሠረትን (ስም ቦታ፣ ማሰማራት፣ አገልግሎት፣ PVC፣ ማዋቀር፣ `secret.example.yaml`) አስተካክል               |
-| `deploy/kubernetes/overlays/k3s/`, `overlays/k8s/` | ክላስተር-ተኮር ተደራቢዎች (መግቢያ፣ የማከማቻ ክፍል፣ ግብዓቶች፣ መመርመሪያዎች)                                 |
+| መንገድ                                               | ዓላማ                                                                                  |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `deploy/helm/omniroute/`                           | Helm ገበታ (`Chart.yaml`፣ `values.yaml`፣ የማሰማራት አብነቶች፣ አገልግሎት፣ መግቢያ፣ PVC፣ ሚስጥር፣ ማዋቀር)  |
+| `deploy/kubernetes/base/`                          | መሠረትን አስተካክል (ስም ቦታ፣ ማሰማራት፣ አገልግሎት፣ PVC፣ ማዋቀር፣ የአውታረ መረብ ፖሊሲ፣ `secret.example.yaml`) |
+| `deploy/kubernetes/overlays/k3s/`, `overlays/k8s/` | ክላስተር-ተኮር ተደራቢዎች (የማከማቻ ክፍል፣ ግብዓቶች፣ መመርመሪያዎች)                                        |
+| `deploy/kubernetes/components/`                    | ለ ingress-nginx ወይም Traefik መርጠው ይግቡ፣ እያንዳንዱም NetworkPolicy የሚፈቅደው ደንብ አለው።          |
 
 [KUBERNETES_DEPLOYMENT_GUIDE.md](../ops/KUBERNETES_DEPLOYMENT_GUIDE.md) ተመልከት.
 

@@ -46,10 +46,10 @@ Nämä palveluntarjoajat tarjoavat liittymisapurahoja tai tarjoushyvityksiä kel
 
 ### Muu rajoitettu pääsy
 
-Näillä palveluntarjoajilla on** ilmaiset tasot** tietyillä rajoituksilla:
+Näillä palveluntarjoajilla on** ilmaiset tasot** erityisillä rajoituksilla:
 
-| Palveluntarjoaja               | Ilmainen raja                                                                                  | Mallit                              | Paras |
-| ------------------------------ | ---------------------------------------------------------------------------------------------- | ----------------------------------- | ----- |
+| Palveluntarjoaja               | Ilmainen raja                                                                                  | Paras                               |
+| ------------------------------ | ---------------------------------------------------------------------------------------------- | ----------------------------------- |
 | **GitHub mallit**              | Auditoitu yhteinen pooli arvioi ~ 18M tokens/month                                             | Laaja mallin arviointi              |
 | **Halaavat kasvot**            | Pieni toistuva kuukausittainen allas                                                           | Kokeilut ja mallivalikoima          |
 | **OpenRouter ilmaiset mallit** | Jaettu pyynnöstä rajoitettu allas; valinnainen kertaluontoinen lisäys lisää toistuvaa lisäystä | Laaja varaluettelo                  |

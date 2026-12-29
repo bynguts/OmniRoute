@@ -114,11 +114,11 @@ activedefrag yes                     # auto‑defragment when fragmentation >10%
 
 ### 3. Docker کمپوز سیٹنگز
 
-پروڈ کمپوز (`docker-compose.prod.yml`) `redis:8.8.5-alpine` استعمال کرتا ہے۔ شامل کریں:
+پروڈ کمپوز (`docker-compose.prod.yml`) `redis:8.8.6-alpine` استعمال کرتا ہے۔ شامل کریں:
 
 ```yaml
 redis:
-  image: redis:8.8.5-alpine
+  image: redis:8.8.6-alpine
   command:
     [
       "redis-server",
@@ -197,7 +197,7 @@ flowchart LR
 | `src/lib/db/apiKeys.ts`            | Auth cache — Redis→SQLite فال بیک                            |
 | `src/lib/quota/redisQuotaStore.ts` | اختیاری کوٹہ اسٹور کے لیے علیحدہ Redis کلائنٹ                |
 | `src/lib/quota/storeFactory.ts`    | `sqlite` اور `redis` کوٹہ ڈرائیوروں کے درمیان سوئچ کرتا ہے۔  |
-| `docker-compose.prod.yml`          | Prod Redis کنٹینر (تصویر `redis:8.8.5-alpine`)               |
+| `docker-compose.prod.yml`          | Prod Redis کنٹینر (تصویر `redis:8.8.6-alpine`)               |
 | `.env.example`                     | Redis env vars دستاویزات                                     |
 | `src/app/api/local/redis/`         | دیو کنٹینر آرکیسٹریشن کے لیے API روٹس                        |
 | `bin/cli/commands/redis.mjs`       | CLI ڈیو کنٹینر آرکیسٹریشن کے لیے حکم دیتا ہے۔                |

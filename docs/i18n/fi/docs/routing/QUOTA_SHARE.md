@@ -402,7 +402,7 @@ resolveComboTargets / handleSingleModel
 
 `<time>` on ISO 8601 instant UTC:ssä. Kieltäytyminen sisältää sitten `Retry-After`: koko sekuntia siihen hetkeen asti plus yksi. Asiakas, joka odottaa niin kauan, yrittää uudelleen enintään sekunnin kuluttua hetkestä. Kun hetkeä ei tunneta, kieltäytyminen ei sisällä lausetta eikä otsikkoa. Absoluuttinen kielto ei sisällä kumpaakaan. Julkinen koodi pysyy `quota_share_blocked`.
 
-Jakamisen kieltäminen ei koske jaettua yhteyttä. Se ei aseta jäähdytystä, mallilukkoa tai palveluntarjoajan katkaisijavikaa, ja muita poolin avaimia palvellaan jatkuvasti. Kun jokainen yhdistelmän kohde kieltäytyy osuudestaan avaimesta, yhdistelmä vastaa 429 odottamatta. Sen vastauksessa on vihje `Retry-After`. Upotuspolku lopettaa kieltäytymisensä samaan lauseeseen eikä lähetä `Retry-After`.
+Jakamisen kieltäminen ei koske jaettua yhteyttä. Se ei aseta jäähdytystä, mallilukkoa tai palveluntarjoajan katkaisijavikaa, ja muita poolin avaimia palvellaan jatkuvasti. Kun jokainen yhdistelmän kohde kieltäytyy osuudestaan avaimesta, yhdistelmä vastaa 429 odottamatta. Sen vastauksessa on vihje `Retry-After`. Kieltäytymistä ei lasketa `maxGlobalAttempts` jos palveluntarjoajalle ei soitettu ennen sitä. Yhdistelmä ohittaa sitten muut samaan yhteyteen kiinnitetyt kohteet pyynnön lopun ajan, kahdella poikkeuksella: malli cap kieltäytyy vain yhdestä mallista, ja kohdetta, jossa on `fallbackOnlyOnQuotaExhaustion` kysytään edelleen, koska sen oma kieltäytyminen voi pysäyttää yhdistelmän. Upotuspolku lopettaa kieltäytymisensä samaan lauseeseen eikä lähetä `Retry-After`.
 
 ### POST -koukku (ennätyskulutus)
 
@@ -437,17 +437,16 @@ Rangaistus määrätään kaikkien muiden pisteytystekijöiden jälkeen. Se alen
 
 Komponentit (kaikki `src/app/(dashboard)/dashboard/costs/quota-share/`:ssa):
 
-| Komponentti            | Tarkoitus                                                                       |
-| ---------------------- | ------------------------------------------------------------------------------- |
-| `QuotaConceptCard`     | Esittelykortti, joka selittää kiintiöiden jakamisen uusille käyttäjille         |
-| `CreatePoolModal`      | Luo uusi kiintiövarasto (yhteyden + nimi + alkuvaraukset)                       |
-| `PoolCard`             | Poolkohtainen yhteenveto: nimi, yhteys, varausten määrä                         |
-| `DimensionBar`         | Mittakohtainen pinottu palkki: kunkin avaimen osuus + maailmanlaajuista käyttöä |
-| `AllocationTable`      | Pöytä kulutettu, oikeudenmukainen osuus, deficit/surplus, lainauslippu          |
-| `BurnRateChart`        | EMA -polttonopeuden viivakaavio (laiska uudelleenkaaviot `dynamic()` kautta)    |
-| `EditAllocationsModal` | Muokkaa poolin allokointipainoja, ylärajoja ja käytäntöjä                       |
-| `BorrowModeField`      | Lainaustilan valitsin (`saturation` tai `consent`) ohjatussa toiminnossa        |
-| `LendingBadge`         | Vain luku -merkki avaimessa, joka lainaa, vain `consent` poolissa               |
+| Komponentti        | Tarkoitus                                                                       |
+| ------------------ | ------------------------------------------------------------------------------- |
+| `QuotaConceptCard` | Esittelykortti, joka selittää kiintiöiden jakamisen uusille käyttäjille         |
+| `PoolWizard`       | Luo tai muokkaa poolia: tili, suunnitelman rajat, avaimet ja allokaatiot        |
+| `PoolCard`         | Poolkohtainen yhteenveto: nimi, yhteys, varausten määrä                         |
+| `DimensionBar`     | Mittakohtainen pinottu palkki: kunkin avaimen osuus + maailmanlaajuista käyttöä |
+| `AllocationTable`  | Pöytä kulutettu, oikeudenmukainen osuus, deficit/surplus, lainauslippu          |
+| `BurnRateChart`    | EMA -polttonopeuden viivakaavio (laiska uudelleenkaaviot `dynamic()` kautta)    |
+| `BorrowModeField`  | Lainaustilan valitsin (`saturation` tai `consent`) ohjatussa toiminnossa        |
+| `LendingBadge`     | Vain luku -merkki avaimessa, joka lainaa, vain `consent` poolissa               |
 
 Lainausmerkissä näkyy prosenttiosuus ja, kun se on asetettu, määräaika UTC :ssa ja vyöhyke nimetty. Se arvioi määräajan käyttötilanteen ottamisen ajankohtana. Vanhentunut tai lukukelvoton määräaika näkyy muodossa `lending expired`.
 
@@ -459,11 +458,11 @@ Sivun koukut:
 
 Allasvelhon näppäinaskelmassa on `Show usage by member to key holders` laatikko. Se asettaa poolin `memberBreakdown` vaihtoehdon (katso [Jäsenten käyttö](#member-usage) ). Sen alapuolella ohjattu toiminto varoittaa, että joku, joka tietää, mitä yksi näppäin on käytetty, voi sovittaa palkin kyseiseen näppäimeen. Kun ruutu on rastitettu, se sanoo niin, kun vaiheessa luetellaan vähemmän kuin kolme tai enemmän kuin 20 näppäintä, koska palkit pysyvät sitten piilossa. Se laskee vaiheen avaimet eikä voi kertoa, mikä niistä voi tehdä pyyntöjä.
 
-### `/dashboard/costs/quota-share/plans` — Palveluntarjoajan suunnitelman konfigurointi
+### Palveluntarjoajan suunnitelman konfiguraatio
 
-- `ProviderPlanConfigClient.tsx`: avattava valikko, josta voit valita palveluntarjoajan, tarkastella ratkaistua suunnitelmaa (automaattinen luettelosta tai manuaalinen ohitus) ja muokata mittoja.
+- Ohjatun poolitoiminnon toinen vaihe muokkaa poolin ensimmäisen yhteyden suunnitelman mittoja.
 - Muutokset kirjoittaa `PUT /api/quota/plans/[connectionId]`.
-- Poisto palaa luetteloon tai tyhjään suunnitelmaan.
+- `DELETE` samalla polulla palaa luetteloon tai tyhjään suunnitelmaan.
 
 ---
 

@@ -402,7 +402,7 @@ resolveComboTargets / handleSingleModel
 
 `<time>` huwa instant ISO 8601 UTC. Ir-rifjut imbagħad iġorr `Retry-After`: is-sekondi sħaħ sa dak il-mument, flimkien ma' wieħed. Klijent li jistenna dak it-tul jerġa' jipprova mhux aktar minn sekonda wara l-instant. Meta l-mument ma jkunx magħruf, ir-rifjut ma jġorr la s-sentenza u lanqas l-header. Rifjut ta' limitu assolut ma jġorr l-ebda waħda. Il-kodiċi pubbliku jibqa `quota_share_blocked`.
 
-Ċaħda ta' sehem ma tmissx il-konnessjoni kondiviża. Ma jistabbilixxi l-ebda cooldown, l-ebda lock mudell u l-ebda falliment tal-fornitur, u ċ-ċwievet l-oħra tal-pool jibqgħu jiġu moqdija. Meta kull mira ta 'combo tirrifjuta ċ-ċavetta għas-sehem tagħha, il-combo twieġeb 429 mingħajr ma tistenna. It-tweġiba tagħha ġġib il-ħjiel bħala `Retry-After`. Il-mogħdija tal-embeddings tispiċċa r-rifjut tagħha bl-istess sentenza u ma tibgħat ebda `Retry-After`.
+Ċaħda ta' sehem ma tmissx il-konnessjoni kondiviża. Ma jistabbilixxi l-ebda cooldown, l-ebda lock mudell u l-ebda falliment tal-fornitur, u ċ-ċwievet l-oħra tal-pool jibqgħu jiġu moqdija. Meta kull mira ta 'combo tirrifjuta ċ-ċavetta għas-sehem tagħha, il-combo twieġeb 429 mingħajr ma tistenna. It-tweġiba tagħha ġġib il-ħjiel bħala `Retry-After`. Rifjut ma jingħaddx fi `maxGlobalAttempts` meta l-ebda provider ma ġie msejjaħ quddiemu. Il-combo mbagħad taqbeż il-miri l-oħra mqabbda mal-istess konnessjoni għall-bqija tat-talba, b'żewġ eċċezzjonijiet: limitu ta 'mudell jirrifjuta mudell wieħed biss, u mira `fallbackOnlyOnQuotaExhaustion` xorta tintalab, minħabba li r-rifjut tagħha stess jista' jwaqqaf il-combo. Il-mogħdija tal-embeddings tispiċċa r-rifjut tagħha bl-istess sentenza u ma tibgħat l-ebda `Retry-After`.
 
 ### POST hook (rekord tal-konsum)
 
@@ -437,17 +437,16 @@ Il-penali tiġi applikata wara l-fatturi l-oħra kollha ta' skor. Tnaqqas il-pro
 
 Komponenti (kollha `src/app/(dashboard)/dashboard/costs/quota-share/`):
 
-| Komponent              | Għan                                                                         |
-| ---------------------- | ---------------------------------------------------------------------------- |
-| `QuotaConceptCard`     | Karta introduttorja li tispjega l-qsim tal-kwota lil utenti ġodda            |
-| `CreatePoolModal`      | Oħloq ġabra ta' kwoti ġdida (konnessjoni + name + allokazzjonijiet inizjali) |
-| `PoolCard`             | Sommarju għal kull pool: isem, konnessjoni, għadd ta 'allokazzjoni           |
-| `DimensionBar`         | Per-dimensjoni stacked bar: is-sehem ta 'kull ċavetta + użu globali          |
-| `AllocationTable`      | Tabella bil-kunsmat, fair share, deficit/surplus, borrowing flag             |
-| `BurnRateChart`        | EMA burn-rate line chart (lazy Recharts permezz ta' `dynamic()`)             |
-| `EditAllocationsModal` | Editja l-piżijiet tal-allokazzjoni, il-limiti, u l-politiki għal ġabra       |
-| `BorrowModeField`      | Selettur tal-modalità tas-self (`saturation` jew `consent`) fil-wizard       |
-| `LendingBadge`         | Badge li jinqara biss fuq ċavetta li tislef, f'pools `consent` biss          |
+| Komponent          | Għan                                                                      |
+| ------------------ | ------------------------------------------------------------------------- |
+| `QuotaConceptCard` | Karta introduttorja li tispjega l-qsim tal-kwota lil utenti ġodda         |
+| `PoolWizard`       | Oħloq jew editja ġabra: kont, limiti tal-pjan, ċwievet u allokazzjonijiet |
+| `PoolCard`         | Sommarju għal kull pool: isem, konnessjoni, għadd ta 'allokazzjoni        |
+| `DimensionBar`     | Per-dimensjoni stacked bar: is-sehem ta 'kull ċavetta + użu globali       |
+| `AllocationTable`  | Tabella bil-kunsmat, fair share, deficit/surplus, borrowing flag          |
+| `BurnRateChart`    | EMA burn-rate line chart (lazy Recharts permezz ta' `dynamic()`)          |
+| `BorrowModeField`  | Selettur tal-modalità tas-self (`saturation` jew `consent`) fil-wizard    |
+| `LendingBadge`     | Badge li jinqara biss fuq ċavetta li tislef, f'pools `consent` biss       |
 
 Il-badge tas-self turi l-persentaġġ u, meta stabbilit, l-iskadenza fi UTC biż-żona msemmija. Jiġġudika l-iskadenza fil-ħin tal-istampa tal-użu. Skadenza skaduta jew li ma tistax tinqara turi bħala `lending expired`.
 
@@ -459,11 +458,11 @@ Il-paġna tgħaqqad:
 
 Il-pass taċ-ċwievet tal-wizard pool għandu kaxxa `Show usage by member to key holders`. Hija tistabbilixxi l-għażla `memberBreakdown` tal-pool (ara [l-użu tal-Membri](#member-usage) ). Taħt, il-wizard iwissi li xi ħadd li jaf liema ċavetta waħda użata jista 'jqabbel bar ma' dik iċ-ċavetta. Bil-kaxxa mmarkata, tgħid hekk meta l-pass jelenka inqas minn tlieta jew aktar minn 20 ċwievet, peress li l-vireg imbagħad jibqgħu moħbija. Jgħodd iċ-ċwievet fil-pass u ma jistax jgħid min minnhom jista 'jagħmel talbiet.
 
-### `/dashboard/costs/quota-share/plans` — Konfigurazzjoni tal-pjan tal-fornitur
+### Konfigurazzjoni tal-pjan tal-fornitur
 
-- `ProviderPlanConfigClient.tsx`: dropdown biex tagħżel fornitur, tara pjan solvut (awto minn katalgu jew override manwali), u teditja d-dimensjonijiet.
+- It-tieni pass tal-wizard tal-pool jeditja d-dimensjonijiet tal-pjan tal-ewwel konnessjoni tal-pool.
 - Bidliet ikteb lil `PUT /api/quota/plans/[connectionId]`.
-- It-tħassir jerġa' lura għal katalogu jew pjan vojt.
+- `DELETE` fl-istess moghdija jergghu lura ghall-katalgu jew ghal pjanta vojta.
 
 ---
 

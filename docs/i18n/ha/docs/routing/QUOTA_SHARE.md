@@ -393,7 +393,7 @@ resolveComboTargets / handleSingleModel
 
 `<time>` shine ISO 8601 nan take a cikin UTC. Ƙimar kuma tana ɗaukar `Retry-After`: dukan daƙiƙa har zuwa wannan lokacin, da ɗaya. Abokin ciniki wanda ke jiran dogon lokacin yana sake gwadawa aƙalla daƙiƙa ɗaya bayan nan take. Lokacin da ba a san ta nan take ba, ƙi ba ta ɗauke jumlar ko taken ba. Cikakkar kin hula ba ta ɗauka. Lambar jama'a ta tsaya `quota_share_blocked`.
 
-Ƙin rabo baya taɓa haɗin da aka raba. Ba ya saita sanyi, babu ƙirar ƙira kuma babu gazawar mai bayarwa, kuma ana ci gaba da ba da sauran maɓallan tafkin. Lokacin da kowane maƙasudin haɗuwa ya ƙi maɓalli don rabonsa, haɗin yana amsa 429 ba tare da jira ba. Amsar sa tana ɗauke da alamar kamar `Retry-After`. Hanyar sakawa ta ƙare ƙinsa da jumla ɗaya kuma ba ta aika `Retry-After` ba.
+Ƙin rabo baya taɓa haɗin da aka raba. Ba ya saita sanyi, babu kulle ƙirar ƙira kuma babu gazawar mai bayarwa, kuma ana ci gaba da ba da sauran maɓallan tafkin. Lokacin da kowane maƙasudin haɗuwa ya ƙi maɓalli don rabonsa, haɗin yana amsa 429 ba tare da jira ba. Amsar sa tana ɗauke da alamar kamar `Retry-After`. Ba a ƙididdige ƙi a cikin `maxGlobalAttempts` lokacin da ba a kira wani mai bayarwa a gabansa ba. Sa'an nan hadaddiyar giyar ta tsallake sauran maƙasudin da aka haɗa zuwa haɗin kai don sauran buƙatun, tare da keɓancewa guda biyu: hular ƙirar ƙira ɗaya kawai, kuma har yanzu ana tambayar maƙasudin tare da `fallbackOnlyOnQuotaExhaustion`, saboda ƙi nasa na iya dakatar da haɗa haɗin. Hanyar sakawa ta ƙare ƙinsa da jumla ɗaya kuma ba ta aika `Retry-After`.
 
 ### ƙugiya POST (cibin rikodin)
 
@@ -428,17 +428,16 @@ Ana amfani da hukuncin ne bayan duk wasu abubuwan da aka zira kwallaye. Yana rag
 
 Abubuwan da aka haɗa (duk a cikin `src/app/(dashboard)/dashboard/costs/quota-share/`):
 
-| Bangaren               | Manufar                                                                                       |
-| ---------------------- | --------------------------------------------------------------------------------------------- |
-| `QuotaConceptCard`     | Katin gabatarwa yana bayanin raba rabo ga sababbin masu amfani                                |
-| `CreatePoolModal`      | Ƙirƙiri sabon wurin waha (haɗin + sunan + rabon farko)                                        |
-| `PoolCard`             | Taƙaitaccen wurin tafki: suna, haɗi, ƙidayar rarrabawa                                        |
-| `DimensionBar`         | Matsakaicin madaidaicin-girma: rabon kowane maɓalli + amfanin duniya                          |
-| `AllocationTable`      | Teburi mai cinyewa, daidaitaccen rabo, deficit/surplus, tuta na aro                           |
-| `BurnRateChart`        | Taswirar layin ƙona EMA (lazy Recharts via `dynamic()`)                                       |
-| `EditAllocationsModal` | Shirya ma'aunin nauyi, iyakoki, da manufofi don tafkin                                        |
-| `BorrowModeField`      | Zaɓin yanayin aro (`saturation` ko `consent`) a cikin maye                                    |
-| `LendingBadge`         | Alamar karanta-kawai akan maɓalli da ke ba da rance, a cikin wuraren tafkunan `consent` kawai |
+| Bangaren           | Manufar                                                                                       |
+| ------------------ | --------------------------------------------------------------------------------------------- |
+| `QuotaConceptCard` | Katin gabatarwa yana bayanin raba rabo ga sababbin masu amfani                                |
+| `PoolWizard`       | Ƙirƙiri ko shirya wurin tafki: asusu, iyakokin tsare-tsare, maɓalli da rabo                   |
+| `PoolCard`         | Taƙaitaccen wurin tafki: suna, haɗi, ƙidayar rarrabawa                                        |
+| `DimensionBar`     | Matsakaicin madaidaicin-girma: rabon kowane maɓalli + amfanin duniya                          |
+| `AllocationTable`  | Teburi mai cinyewa, daidaitaccen rabo, deficit/surplus, tuta na aro                           |
+| `BurnRateChart`    | Taswirar layin ƙona EMA (lazy Recharts via `dynamic()`)                                       |
+| `BorrowModeField`  | Zaɓin yanayin aro (`saturation` ko `consent`) a cikin maye                                    |
+| `LendingBadge`     | Alamar karanta-kawai akan maɓalli da ke ba da rance, a cikin wuraren tafkunan `consent` kawai |
 
 Alamar rance tana nuna kaso da, lokacin da aka saita, ranar ƙarshe a UTC tare da yankin mai suna. Yana yin hukunci akan ranar ƙarshe a lokacin ɗaukar hoto mai amfani. Ƙayyadaddun ƙayyadaddun ƙarewa ko da ba za a iya karantawa ba yana nunawa kamar `lending expired`.
 
@@ -450,11 +449,11 @@ Shafin yana haɗawa:
 
 Matakan maɓallan mayen tafkin yana da akwatin `Show usage by member to key holders`. Yana saita zaɓin `memberBreakdown` na tafkin (duba [amfanin membobi](#member-usage) ). A ƙasansa, mayen ya yi gargaɗin cewa wanda ya san abin da maɓalli ɗaya da aka yi amfani da shi zai iya daidaita mashaya zuwa maɓalli. Tare da alamar akwatin, yana faɗin haka lokacin da matakin ya lissafa ƙasa da maɓallai sama da uku ko sama da 20, yayin da sandunan suna ɓoye. Yana ƙirga maɓallai a matakin kuma ba zai iya gaya wa ɗayansu zai iya yin buƙatu ba.
 
-### `/dashboard/costs/quota-share/plans` — tsarin mai bayarwa
+### Saitin tsarin mai bayarwa
 
-- `ProviderPlanConfigClient.tsx`: zazzagewa don zaɓar mai bayarwa, duba shirin da aka warware (atomatik daga kasida ko sokewar hannu), da kuma gyara girma.
+- Mataki na biyu na mayen tafkin yana gyara ma'auni na tsarin haɗin farko na tafkin.
 - Canje-canje rubuta zuwa `PUT /api/quota/plans/[connectionId]`.
-- Shafewa yana komawa zuwa kasida ko tsarin komai.
+- `DELETE` a kan hanya ɗaya yana komawa zuwa kasida ko zuwa wani tsari mara kyau.
 
 ---
 

@@ -294,7 +294,7 @@ Route → CORS preflight → Zod body validation → optional auth
 
 `src/lib/` में शीर्ष-स्तरीय फ़ाइलें:
 
-- पुराने `localDb.ts` बैरल को हटा दिया गया — उपभोक्ता सीधे विशिष्ट `src/lib/db/*` मॉड्यूल आयात करते हैं।
+- The old `localDb.ts` barrel was removed — consumers import specific `src/lib/db/*` modules directly.
 - `proxyHealth.ts`, `proxyLogger.ts`, `tokenHealthCheck.ts`, `localHealthCheck.ts`
 - `apiBridgeServer.ts`, `cacheLayer.ts`, `semanticCache.ts`, `settingsCache.ts`
 - `cloudSync.ts`, `initCloudSync.ts`
@@ -308,23 +308,23 @@ Route → CORS preflight → Zod body validation → optional auth
 
 #### 3.2.1 `src/lib/db/`
 
-सिंगलटन SQLite डेटाबेस (`getDbInstance()` in `core.ts`, WAL जर्नलिंग)।** रूट या हैंडलर में कभी भी कच्चा SQL न लिखें** — इन मॉड्यूल से गुजरें।
+Singleton SQLite database (`getDbInstance()` in `core.ts`, WAL journaling). **Never write raw SQL in routes or handlers** — go through these modules.
 
 ![Database schema overview (selected core tables)](../diagrams/exported/db-schema-overview.svg)
 
 > स्रोत: [diagrams/db-schema-overview.mmd](../diagrams/db-schema-overview.mmd)
 
-डोमेन मॉड्यूल (प्रत्येक के पास एक या अधिक टेबल हैं): `apiKeys.ts`, `backup.ts`, `batches.ts`, `cleanup.ts`, `cliToolState.ts`, `combos.ts`, `commandCodeAuth.ts`, `compression.ts`, `compressionAnalytics.ts`, `compressionCacheStats.ts`, `compressionCombos.ts`, `compressionScheduler.ts`, `contextHandoffs.ts`, `core.ts`, `creditBalance.ts`, `databaseSettings.ts`, `detailedLogs.ts`, `domainState.ts`, `encryption.ts`, `evals.ts`, `files.ts`, `healthCheck.ts`, `jsonMigration.ts`, `migrationRunner.ts`, `modelComboMappings.ts`, `models.ts`, `oneproxy.ts`, `prompts.ts`, `providers.ts`, `providerLimits.ts`, `proxies.ts`, `quotaSnapshots.ts`, `readCache.ts`, `reasoningCache.ts`, `registeredKeys.ts`, `secrets.ts`, `sessionAccountAffinity.ts`, `settings.ts`, `stateReset.ts`, `stats.ts`, `syncTokens.ts`, `tierConfig.ts`, `upstreamProxy.ts`, `versionManager.ts`, `webhooks.ts`।
+Domain modules (each owns one or more tables): `apiKeys.ts`, `backup.ts`, `batches.ts`, `cleanup.ts`, `cliToolState.ts`, `combos.ts`, `commandCodeAuth.ts`, `compression.ts`, `compressionAnalytics.ts`, `compressionCacheStats.ts`, `compressionCombos.ts`, `compressionScheduler.ts`, `contextHandoffs.ts`, `core.ts`, `creditBalance.ts`, `databaseSettings.ts`, `detailedLogs.ts`, `domainState.ts`, `encryption.ts`, `evals.ts`, `files.ts`, `healthCheck.ts`, `jsonMigration.ts`, `migrationRunner.ts`, `modelComboMappings.ts`, `models.ts`, `oneproxy.ts`, `prompts.ts`, `providers.ts`, `providerLimits.ts`, `proxies.ts`, `quotaSnapshots.ts`, `readCache.ts`, `reasoningCache.ts`, `registeredKeys.ts`, `secrets.ts`, `sessionAccountAffinity.ts`, `settings.ts`, `stateReset.ts`, `stats.ts`, `syncTokens.ts`, `tierConfig.ts`, `upstreamProxy.ts`, `versionManager.ts`, `webhooks.ts`.
 
-`migrations/` में 281 संस्करण वाली `.sql` फ़ाइलें (इडेम्पोटेंट, ट्रांसेक्शनल) हैं और इसे बूट पर `migrationRunner.ts` द्वारा निष्पादित किया जाता है।
+`migrations/` holds 281 versioned `.sql` files (idempotent, transactional) and is executed by `migrationRunner.ts` at boot.
 
-माइग्रेशन के दौरान बनाई गई तालिकाएँ (कुल 123):
+माइग्रेशन द्वारा बनाई गई कुछ तालिकाएँ:
 
-`a`, `account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases`, `eval_runs`, `eval_suites`, `files`, `hourly_usage_summary`, `key_value`, `mcp_tool_audit`, `memories`, `model_combo_mappings`, `provider_connections`, `provider_key_limits`, `provider_nodes`, `proxy_assignments`, `proxy_logs`, `proxy_registry`, `quota_snapshots`, `reasoning_cache`, `registered_keys`, `request_detail_logs`, `routing_decisions`, `semantic_cache`, `session_account_affinity`, `skill_executions`, `skills`, `sync_tokens`, `tier_assignments`, `tier_config`, `upstream_proxy_config`, `usage_history`, `version_manager`, `webhooks` (plus FTS5 virtual tables for memory search).
+`account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases`, `eval_runs`, `eval_suites`, `files`, `hourly_usage_summary`, `key_value`, `mcp_tool_audit`, `memories`, `model_combo_mappings`, `provider_connections`, `provider_key_limits`, `provider_nodes`, `proxy_assignments`, `proxy_logs`, `proxy_registry`, `quota_snapshots`, `reasoning_cache`, `registered_keys`, `request_detail_logs`, `routing_decisions`, `semantic_cache`, `session_account_affinity`, `skill_executions`, `skills`, `sync_tokens`, `tier_assignments`, `tier_config`, `upstream_proxy_config`, `usage_history`, `version_manager`, `webhooks` (plus FTS5 virtual tables for memory search).
 
 ### 3.3 `src/domain/` — डोमेन परत
 
-डोमेन सेवाएँ और मूल्यांकन अनुबंध। कुछ मॉड्यूल को लाइव अनुरोध पथ द्वारा कॉल किया जाता है; अन्य स्टैंडअलोन अनुबंध बने हुए हैं। यह न मानें कि यह संपूर्ण निर्देशिका I/O से मुक्त है या प्रत्येक मॉड्यूल को बदलने से उत्पादन रूटिंग प्रभावित होती है।
+डोमेन सेवाएँ और मूल्यांकन अनुबंध। Some modules are called by the live request path; अन्य स्टैंडअलोन अनुबंध बने हुए हैं। Do not assume this entire directory is free of I/O or that changing every module affects production routing.
 
 लाइव पॉलिसी सतहें `src/shared/utils/apiKeyPolicy.ts` और `src/sse/handlers/chat/resolvedModelPolicy.ts` हैं। लाइव कॉम्बो हैंडलिंग और लक्ष्य रिज़ॉल्यूशन `open-sse/services/combo.ts` उपयोग करते हैं। परीक्षण किए गए `policyEngine.ts` और `comboResolver.ts` अनुबंध, `src/lib/container.ts` के साथ, निरीक्षण किए गए चैट अनुरोध पथ की वायरिंग नहीं हैं। रूटिंग परिवर्तन की योजना बनाते समय उन्हें उन सक्रिय सतहों से अलग रखें।
 
@@ -532,28 +532,28 @@ bin/
 
 ## 7. `tests/`
 
-| डायरेक्टरी                                             | प्रकार                                                                                         |
-| ---------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `tests/unit/`                                        | Node नेटिव टेस्ट रनर के माध्यम से यूनिट टेस्ट (1821 फ़ाइलें, साथ ही `api/`, `auth/`, `authz/` सबडायरेक्टरी) |
-| `tests/integration/`                                 | क्रॉस-मॉड्यूल + DB-स्थिति टेस्ट                                                                     |
-| `tests/e2e/`                                         | Playwright UI टेस्ट                                                                             |
-| `tests/e2e/protocol-clients.test.ts`                 | MCP/A2A प्रोटोकॉल e2e                                                                          |
-| `tests/translator/`                                  | अनुवादक-विशिष्ट टेस्ट                                                                             |
-| `tests/security/`                                    | सुरक्षा रिग्रेशन                                                                                  |
-| `tests/load/`                                        | लोड / स्ट्रेस टेस्ट                                                                                |
-| `tests/golden-set/`                                  | अनुवादक रिग्रेशन के लिए संदर्भ आउटपुट                                                                |
-| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | सहायक सामग्री                                                                                  |
+| निर्देशिका                                             | प्रकार                                                                                       |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `tests/unit/`                                        | नोड नेटिव टेस्ट रनर के माध्यम से यूनिट परीक्षण (1821 फ़ाइलें, साथ ही `api/`, `auth/`, `authz/` उपदिर्स) |
+| `tests/integration/`                                 | क्रॉस-मॉड्यूल + DB-स्टेट परीक्षण                                                                  |
+| `tests/e2e/`                                         | Playwright UI परीक्षण                                                                        |
+| `tests/e2e/protocol-clients.test.ts`                 | MCP/A2A प्रोटोकॉल e2e                                                                        |
+| `tests/translator/`                                  | अनुवादक-विशिष्ट परीक्षण                                                                        |
+| `tests/security/`                                    | सुरक्षा प्रतिगमन                                                                               |
+| `tests/load/`                                        | भार/तनाव परीक्षण                                                                             |
+| `tests/golden-set/`                                  | अनुवादक प्रतिगमन के लिए संदर्भ आउटपुट                                                             |
+| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | सहायता                                                                                      |
 
-सामान्य कमांड:
+सामान्य आदेश:
 
-| कमांड                                                     | यह क्या चलाता है                                                  |
-| -------------------------------------------------------- | --------------------------------------------------------------- |
-| `npm run test:unit`                                      | Node टेस्ट रनर के माध्यम से सभी `tests/unit/*.test.ts` (समवर्तीता 10) |
-| `npm run test:vitest`                                    | Vitest सुइट (MCP, autoCombo, cache)                              |
-| `npm run test:e2e`                                       | Playwright UI सुइट                                               |
-| `npm run test:protocols:e2e`                             | MCP + A2A प्रोटोकॉल e2e                                          |
-| `npm run test:coverage`                                  | कवरेज गेट (पंक्तियाँ/स्टेटमेंट/फ़ंक्शन/ब्रांच ≥60%)                           |
-| `node --import tsx/esm --test tests/unit/<file>.test.ts` | एकल फ़ाइल निष्पादन                                                |
+| आज्ञा                                                                                                                                          | यह क्या चलता है                                                 |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `npm run test:unit`                                                                                                                           | नोड टेस्ट रनर के माध्यम से सभी `tests/unit/*.test.ts` (संगामिति 10) |
+| `npm run test:vitest`                                                                                                                         | Vitest सुइट (MCP, autoCombo, कैश)                               |
+| `npm run test:e2e`                                                                                                                            | Playwright UI सुइट                                             |
+| `npm run test:protocols:e2e`                                                                                                                  | MCP + A2A प्रोटोकॉल e2e                                        |
+| `npm run test:coverage`                                                                                                                       | कवरेज गेट (≥ 60% lines/statements/functions/branches)           |
+| `node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<file>.test.ts` | एकल फ़ाइल चलाएँ                                                 |
 
 ---
 

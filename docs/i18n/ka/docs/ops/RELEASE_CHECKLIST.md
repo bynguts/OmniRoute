@@ -99,7 +99,7 @@ E2E მატრიცას ავტომატურად, ყოველ�
 
 ### წინასწარი გამოშვება
 
-- [ ] ყველა PRs რომელიც გამიზნულია ამ გამოშვებაზე, გაერთიანებულია `release/vX.Y.0` თან
+- [ ] ყველა PRs რომელიც გამიზნულია ამ გამოშვებისთვის, გაერთიანებულია `release/vX.Y.0` თან
 - [ ] ყველა ღია Linear/issue ელემენტი ამ ვერსიისთვის დახურულია ან გადადის შემდეგ ეტაპზე
 - [ ] CI მწვანე `release/vX.Y.0` ტოტზე
 - [ ] არ არის `TODO(release)` მარკერები კოდში: `grep -r "TODO(release)" src/ open-sse/`
@@ -124,7 +124,7 @@ E2E მატრიცას ავტომატურად, ყოველ�
 - [ ] `npm run check:cycles:ratchet` — გაყინული `metrics.cycles` ჭერის ფარგლებში (შიშველი `check:cycles` გამოდის 1 ნებისმიერ ციკლზე, #15281)
 - [ ] `npm run check:any-budget:t11` — ბიუჯეტის ფარგლებში
 - [ ] `npm run check:route-validation:t06` — სუფთა
-- [ ] `npm run check:node-runtime` — მხარდაჭერილი გაშვების სართულის შეხვედრა (`>=22.22.2 <23`, `>=24.0.0 <27`, per `SUPPORTED_NODE_RANGE` in `src/shared/utils/nodeRuntimeSupport.ts`; გასწორებული `package.json` `engines`)
+- [ ] `npm run check:node-runtime` — მხარდაჭერილი გაშვების სართული დახვდა (`>=22.22.2 <23`, `>=24.0.0 <27`, თითო `SUPPORTED_NODE_RANGE` `src/shared/utils/nodeRuntimeSupport.ts` ში; გასწორებული `package.json` `engines`)
 
 ### ტესტირება
 
@@ -147,7 +147,7 @@ E2E მატრიცას ავტომატურად, ყოველ�
 - **წინასწარი ბიძგი:** სწრაფი დეტერმინისტული კარიბჭე — `npm run check:any-budget:t11 && npm run check:tracked-artifacts` (გააქტიურებულია 2026-06-13). განზრახ გამორიცხავს `test:unit` (ნელი; დაფარული CI `test-unit` სამუშაოთი).
   - გაუშვით `npm run test:unit` ხელით, სანამ არ დააჭერთ გამოშვების ტოტებს.
 
-თუ კაუჭი ვერ მოხერხდა: მოაგვარეთ ძირითადი პრობლემა, ნუ გადალახავთ `--no-verify`.
+თუ კაუჭი ვერ მოხერხდა: მოაგვარეთ ძირითადი პრობლემა, არ გადახვიდეთ `--no-verify` ით.
 
 ### ჩვეულებრივი ვალდებულებები
 
@@ -251,6 +251,7 @@ npm run build:release
   - ხსნის GitHub Release-ს ცვლილებით
   - ამაგრებს Electron ინსტალერებს (თუ აშენებულია)
 - [ ] ან ხელით:
+
   ```bash
   git tag -a vX.Y.Z -m "Release vX.Y.Z"
   git push origin vX.Y.Z
@@ -335,34 +336,25 @@ npm run build:release
 - [ ] `curl -H "X-Forwarded-For: 1.2.3.4" http://localhost:20128/api/services/cliproxy/start` აბრუნებს `403 LOCAL_ONLY`-ს
 - [ ] `/api/services/*`-ის შეცდომის პასუხები არ შეიცავს `err.stack`-ს ან ფაილების აბსოლუტურ ბილიკებს
 
-## v3.8.0+-ის შემოწმებები
+## v3.8.0 + ამოწმებს
 
-ნებისმიერი v3.8.x რელიზის გამოქვეყნებამდე შეამოწმეთ ეს დამატებითი პუნქტები:
+ნებისმიერი v3.8.x გამოშვების გაგზავნამდე, გადაამოწმეთ ეს დამატებითი ელემენტები:
 
-- [ ] `omniroute --tray` იშვება macOS-ზე (systray2 დაინსტალირებულია `~/.omniroute/runtime/`-ში)
-- [ ] `omniroute --tray` იშვება Linux-ზე (საჭიროებს DISPLAY-ს; თუ დაყენებული არ არის, შეცდომას კორექტულად ამუშავებს)
-- [ ] `omniroute --tray` იშვება Windows-ზე (PowerShell NotifyIcon, დამატებითი ბინარული ფაილების გარეშე)
-- [ ] `omniroute config tray enable` ქმნის ავტომატური გაშვების ჩანაწერს; გამორთვა მას შლის
-- [ ] `npm install -g omniroute@<this-version>` postinstall-ს ფატალური დასრულების გარეშე უშვებს
-- [ ] განახლების გზა ინარჩუნებს არასავალდებულო დამოკიდებულებებს: `omniroute update --apply` და ავტომატური განმაახლებელი
-      უშვებენ `npm install -g … --include=optional`-ს, რათა `optionalDependencies` (better-sqlite3,
-      keytar, tls-client და llmlingua SLM სტეკი: `@atjsh/llmlingua-2@2.0.5`,
-      `js-tiktoken`) განახლებას გადაურჩეს. ultra `modelPath` SLM დონეს ასევე სჭირდება
-      tinybert მოდელი, რომელიც პირველი გამოყენებისას ავტომატურად ჩამოიტვირთება `${DATA_DIR}/models/llmlingua`-ში. შემდეგ postinstall
-      (`scripts/build/colocateOptionals.mjs`) SLM-ის არასავალდებულო დამოკიდებულებების სრულ ჯაჭვს `dist/node_modules`-ში ერთად ათავსებს,
-      რათა worker-მა `@huggingface/transformers` ^4.2.0-ის მხოლოდ ერთი ეგზემპლარი გამოიყენოს
-      — დამოუკიდებელი trace მხოლოდ transformers-ს აერთიანებს და არა დინამიკურად იმპორტირებულ
-      არასავალდებულო დამოკიდებულებებს, ამიტომ ამის გარეშე worker-ი llmlingua-2-ს ძირეული transformers-ის გამოყენებით ჩატვირთავდა
-      და SLM დონე შეუმჩნევლად გადავიდოდა fail-open რეჟიმში.
-- [ ] `omniroute status` მუშაობს `.env`-ის გარეშე (CLI ტოკენის გზა, მხოლოდ loopback)
+- [ ] `omniroute --tray` ჩექმები macOS ზე (systray2 დაინსტალირებულია `~/.omniroute/runtime/` ში)
+- [ ] `omniroute --tray` ჩექმები Linux ზე (საჭიროებს DISPLAY; მოხდენილი შეცდომა, თუ არ არის დაყენებული)
+- [ ] `omniroute --tray` ჩექმები Windows ზე (PowerShell NotifyIcon, დამატებითი ბინარების გარეშე)
+- [ ] `omniroute config tray enable` ქმნის autostart ჩანაწერს; გამორთვა აშორებს მას
+- [ ] `npm install -g omniroute@<this-version>` მუშაობს პოსტინსტალაციაზე ფატალური გასასვლელის გარეშე
+- [ ] განახლების გზა ინახავს არასავალდებულო წვდომას: `omniroute update --apply` და ავტომატური განახლების ავტომატური გაშვება `npm install -g … --include=optional` ასე რომ `optionalDependencies` (better-sqlite3, keytar და llmlingua SLM სტეკი: `@atjsh/llmlingua-2@3.0.0`, `@huggingface/transformers`, `js-tiktoken`) გადარჩება განახლებას. Ultra `modelPath` SLM იარუსს ასევე სჭირდება tinybert მოდელი, რომელიც ავტომატურად ჩამოიტვირთება `${DATA_DIR}/models/llmlingua` ში პირველივე გამოყენებისას. Postinstall (`scripts/build/colocateOptionals.mjs`) შემდეგ ათავსებს SLM არასავალდებულო დახურვას `dist/node_modules` ში, ასე რომ მუშაკი გადაწყვეტს SINGLE `@huggingface/transformers` ^4.3.2 მაგალითს — დამოუკიდებელი კვალი აერთიანებს მხოლოდ ტრანსფორმატორებს და არა დინამიურად იმპორტირებულ ოფციალურებს, ასე რომ, ამის გარეშე მუშაკი ჩატვირთავს llmlingua-2 ს და ტრანსფორმატორს SLM.
+- [ ] `omniroute status` მუშაობს `.env` გარეშე (CLI ნიშნის ბილიკი, მხოლოდ loopback)
 - [ ] `curl http://localhost:20128/api/shutdown` აბრუნებს 401-ს (ყოველთვის დაცული მარშრუტი)
-- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` აბრუნებს 401-ს (loopback-ის დამცავი შემოწმება)
-- [ ] SQLite runtime პირველი გაშვებისას განისაზღვრება როგორც `bundled` (ჩაშენებული ბინარული ფაილი პლატფორმისთვის ვალიდურია)
-- [ ] `node_modules/better-sqlite3`-ის წაშლისას SQLite runtime სარეზერვოდ `runtime`-ზე გადადის
-- [ ] Smart MCP ფილტრი კუმშავს რეალურ `playwright-mcp browser_snapshot` შედეგს (≥50%-იანი შემცირება)
-- [ ] ათივე `skills/omniroute*/SKILL.md` ფაილი საჯაროდ ხელმისაწვდომია GitHub-ის raw URL-ით
-- [ ] ახალი დაყენებისას საწყისი კონფიგურაციის ოსტატი აჩვენებს დონეების მიმოხილვის ნაბიჯს „როგორ მუშაობს“
-- [ ] მთავარი დაფის დონეების დაფარვის ვიჯეტი აჩვენებს კონფიგურირებული/აქტიური ელემენტების რაოდენობებს
+- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` აბრუნებს 401-ს (უკან მცველი)
+- [ ] SQLite გაშვების დრო გადადის `bundled` ზე პირველ გაშვებაზე (შეფუთული ორობითი მოქმედებს პლატფორმისთვის)
+- [ ] SQLite გაშვების დრო უბრუნდება `runtime`, როდესაც `node_modules/better-sqlite3` წაიშლება
+- [ ] ჭკვიანი MCP ფილტრი კომპრესებს რეალურ `playwright-mcp browser_snapshot` გამომავალს (≥ 50% შემცირება)
+- [ ] ყველა 10 `skills/omniroute*/SKILL.md` ფაილი საჯაროდ ხელმისაწვდომია უმი GitHub URL საშუალებით
+- [ ] ჩასვლის ოსტატი აჩვენებს „როგორ მუშაობს“ საფეხურის ტური ახალ დაყენებაზე
+- [ ] სახლის დაფის დონის დაფარვის ვიჯეტი აჩვენებს configured/active რაოდენობას
 
 ---
 

@@ -55,7 +55,7 @@ Nowa zakładka do wydobywania zawartości z URL poprzez `POST /v1/web/fetch` (ut
 - Prześlij → fetch → render `ScrapeResult.tsx`.
 - `ScrapeResult` renderuje podgląd przeceny + surowy przełącznik.
 - Czapka: jeśli odpowiedź ciała >** 256 KB** , UI pokazuje `(truncated, view raw)` i otwiera się w trybie surowym w trybie Monako (D21).
-- Panel metadanych: dostawca (firecrawl/jina-reader/tavily-search/tinyfish/nimble-search/anysearch-search/parallel-search/keenable-search), opóźnienie, koszt, rozmiar odpowiedzi, liczba linków.
+- Panel metadanych: dostawca (jeden z `WEB_FETCH_PROVIDERS` w `open-sse/config/webFetchProviders.ts`), opóźnienie, koszt, rozmiar odpowiedzi, liczba linków.
 - Używa haka `useScrapeFetch.ts`.
 
 ### Porównaj tab
@@ -118,7 +118,7 @@ Każde pomyślne, niepuste żądanie nadrzędne kosztuje** 0,00075 USD** , nieza
 
 `ProviderCatalog.tsx` udostępnia pełną listę dostawców z `GET /api/search/providers` (rozszerzoną w F4 o dostawców pobierania):
 
-| `kind` | `"search"` (24 dostawców) lub `"fetch"` (firecrawl, jina-reader, tavily-search, tinyfish, zwinne-wyszukiwanie, anysearch-wyszukiwanie, równoległe wyszukiwanie, Keeable-search) |
+| `kind` | `"search"` (`SEARCH_PROVIDERS` w `open-sse/config/searchRegistry.ts`) lub `"fetch"` (`WEB_FETCH_PROVIDERS` w `open-sse/config/webFetchProviders.ts`) |
 
 Stan jest** uzyskane w momencie żądania** sprawdzając, czy istnieją poświadczenia i czy wszystkie klucze są obecnie w fazie odnowienia.
 
@@ -142,7 +142,7 @@ Ta funkcja wymagała tylko jednej zmiany w backendie:
 
 `src/app/api/search/providers/route.ts` została rozszerzona na:
 
-- Uwzględnij każdego dostawcę pobierania (`firecrawl`, `jina-reader`, `tavily-search`, `tinyfish`, `nimble-search`, `anysearch-search`, `parallel-search`, `keenable-search`) w tablicy.
+- Uwzględnij w tablicy każdego dostawcę pobierania (`WEB_FETCH_PROVIDERS` w `open-sse/config/webFetchProviders.ts`).
 - Dodaj `kind: "search" | "fetch"` do każdego przedmiotu.
 - Dodaj `status: "configured" | "missing" | "rate_limited"` pochodzące ze stanu poświadczeń na żywo.
 - Zachowaj kompatybilność wsteczną — istniejących pól (`id`, `name` itp.) bez zmian.

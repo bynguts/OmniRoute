@@ -6,11 +6,13 @@
 
 > **TL;DR** — 3条命令，1个本地端点，0月费。没有SaaS计费，没有多租户隔离，没有托管提示处理跃点。您的提示将直接发送至您选择的提供者。
 
+<!-- -->
+
 > **版本说明：**此流程适用于**v3.8.51**在。它使用的两个文件（`docker-compose.selfhost.yml`和`.env.selfhost.example`）不在 v3.8.50 或任何早期标签中。在 v3.8.50 上，改用[Docker指南中的单容器`docker run`流程](../guides/DOCKER_GUIDE.md#quick-run)。
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env      # then edit the 2 lines marked "EDIT ME"
@@ -47,17 +49,17 @@ OmniRoute提供了一个带有配置文件（`base`、 `web`、 `cli`、 `host`�
 
 ## 步骤 1 —配置（1 分钟）
 
-将两个自托管文件下载到空目录中，固定到发布标签，然后从模板创建`.env` ：
+将两个自托管文件下载到空目录中并从模板创建`.env` 。 `main`分支拥有最新版本：
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env
 ```
 
-（从 v3.8.51 或更高版本的 git 克隆工作？两个文件都位于存储库根目录；只需运行`cp`。）
+（从 v3.8.51 或更高版本的 git 克隆工作？这两个文件都位于存储库根目录；只需运行`cp`。）
 
 撰写文件读取**`./.env`紧邻`docker-compose.selfhost.yml`** （`env_file: .env`）。确实如此**不是**读取`~/.omniroute/.env`：该文件属于 npm CLI install （`omniroute`命令，请参阅[本地二进制构建](#local-binary-build-optional)）并且对Docker流程没有影响。
 
@@ -84,7 +86,7 @@ docker logs omniroute | grep BOOTSTRAP
 docker compose -f docker-compose.selfhost.yml up -d
 ```
 
-拉取`cheaperinference/omniroute:latest` （多架构AMD64 + ARM64、 ~ 530 MB压缩）和`redis:8.8.5-alpine`，启动两者，并在应用程序启动之前等待Redis正常运行。
+拉取`cheaperinference/omniroute:latest` （多架构AMD64 + ARM64、 ~ 530 MB压缩）和`redis:8.8.6-alpine`，启动两者，并在应用程序启动之前等待Redis正常运行。
 
 ### 步骤 3 —验证（30 秒）
 
@@ -184,15 +186,21 @@ npm run build && npm start
 
 - **数据目录**: `./data` （绑定安装到`/app/data`）。所有SQLite DBs、迁移、审计跟踪和加密的提供程序密钥都位于此处。
 - **备份**： SQLite自动备份默认处于开启状态（`DISABLE_SQLITE_AUTO_BACKUP`未设置→已启用）。对于手动快照：
+
   ```bash
   ./bin/snapshot-data.sh
   ```
+
   使用`./bin/restore-data.sh`恢复。
-- **重置仪表板密码**:
+
+- **重置仪表板密码**：
+
   ```bash
   docker exec -it omniroute node bin/reset-password.mjs
   ```
+
 - **重置政策**（routing/failover/quota为出厂默认值）：
+
   ```bash
   docker exec -it omniroute node bin/restore-policies.sh
   ```
@@ -204,13 +212,13 @@ npm run build && npm start
 <details>
 <summary><code>cp: cannot stat '.env.selfhost.example': No such file or directory</code></summary>
 
-自托管文件不在您的当前目录中。首先下载它们（参见[步骤1](#step-1--configure-1-min) ）；它们从 v3.8.51 开始发布，因此 v3.8.50 或更早版本中不存在标记固定的URLs 。在 v3.8.50 上使用[`docker run` flow](../guides/DOCKER_GUIDE.md#quick-run) 。
+自托管文件不在您的当前目录中。首先下载它们（参见[步骤 1](#step-1--configure-1-min) ）。它们适用于 v3.8.51 及更高版本。在 v3.8.50 上使用[`docker run` flow](../guides/DOCKER_GUIDE.md#quick-run) 。
 </details>
 
 <details>
 <summary>编辑了<code>~/.omniroute/.env</code> ，没有任何改变</summary>
 
-该文件仅由 npm CLI install 读取。 Docker流读取`docker-compose.selfhost.yml`旁边的`.env` 。编辑该内容并重新运行`docker compose -f docker-compose.selfhost.yml up -d`。
+该文件只能由 npm CLI install 读取。 Docker流读取`docker-compose.selfhost.yml`旁边的`.env` 。编辑该内容并重新运行`docker compose -f docker-compose.selfhost.yml up -d`。
 </details>
 
 <details>
@@ -230,7 +238,7 @@ docker compose -f docker-compose.selfhost.yml up -d
 
 - 检查Redis是否已启动： `docker inspect --format '{{.State.Health.Status}}' omniroute-redis`
 - 检查应用程序日志： `docker logs omniroute`
-- 健康检查探测`/healthz`并默认允许 180 秒的启动时间。如果应用程序日志显示主机上首次启动时的数据库迁移时间超过 180 秒，请增加 Compose 文件中的`start_period` 。
+- 健康检查探测`/healthz`并默认允许 180 秒的启动时间。如果应用程序日志显示首次启动时的数据库迁移在主机上花费的时间超过 180 秒，请增加 Compose 文件中的`start_period` 。
 
 </details>
 

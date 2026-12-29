@@ -15,19 +15,19 @@
 - [定價一覽](#-pricing-at-a-glance)
 - [使用案例](#-use-cases)
 - [提供者設定](#-provider-setup)
-- [CLI 整合](#-cli-integration)
+- [CLI集成](#-cli-integration)
 - [部署](#-deployment)
-- [可用模型](#-available-models)
+- [可用型號](#-available-models)
 - [進階功能](#-advanced-features)
 - [自動路由（零設定）](#-auto-routing-zero-config)
-- [MCP 與 A2A 整合](#-mcp--a2a-integration)
-- [Skills 系統](#-skills-system)
+- [MCP和A2A集成](#-mcp--a2a-integration)
+- [技能係統](#-skills-system)
 - [記憶系統](#-memory-system)
-- [Webhooks](#-webhooks)
-- [雲端代理](#-cloud-agents)
-- [程式化管理](#-programmatic-management)
-- [內部 CLI](#-internal-cli)
-- [桌面應用程式（Electron）](#-desktop-application-electron)
+- [網路鉤子](#-webhooks)
+- [雲端代理](#️-cloud-agents)
+- [程式化管理](#️-programmatic-management)
+- [內部CLI](#-internal-cli)
+- [桌面應用程式 (Electron)](#️-desktop-application-electron)
 
 ---
 
@@ -521,60 +521,60 @@ export npm_config_fund=false
 export npm_config_audit=false
 
 do_build() {
-	# Determine target CPU arch for node-gyp
-	local _gyp_arch
-	case "$XBPS_TARGET_MACHINE" in
-		aarch64*) _gyp_arch=arm64 ;;
-		armv7*|armv6*) _gyp_arch=arm ;;
-		i686*) _gyp_arch=ia32 ;;
-		*) _gyp_arch=x64 ;;
-	esac
+  # Determine target CPU arch for node-gyp
+  local _gyp_arch
+  case "$XBPS_TARGET_MACHINE" in
+    aarch64*) _gyp_arch=arm64 ;;
+    armv7*|armv6*) _gyp_arch=arm ;;
+    i686*) _gyp_arch=ia32 ;;
+    *) _gyp_arch=x64 ;;
+  esac
 
-	# 1) Install all deps – skip scripts
-	NODE_ENV=development npm ci --ignore-scripts
+  # 1) Install all deps – skip scripts
+  NODE_ENV=development npm ci --ignore-scripts
 
-	# 2) Build the Next.js standalone bundle
-	npm run build
+  # 2) Build the Next.js standalone bundle
+  npm run build
 
-	# 3) Copy static assets into standalone
-	cp -r .next/static .next/standalone/.next/static
-	[ -d public ] && cp -r public .next/standalone/public || true
+  # 3) Copy static assets into standalone
+  cp -r .next/static .next/standalone/.next/static
+  [ -d public ] && cp -r public .next/standalone/public || true
 
-	# 4) Compile better-sqlite3 native binding
-	local _node_gyp=/usr/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
-	(cd node_modules/better-sqlite3 && node "$_node_gyp" rebuild --arch="$_gyp_arch")
+  # 4) Compile better-sqlite3 native binding
+  local _node_gyp=/usr/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
+  (cd node_modules/better-sqlite3 && node "$_node_gyp" rebuild --arch="$_gyp_arch")
 
-	# 5) Place the compiled binding into the standalone bundle
-	local _bs3_release=.next/standalone/node_modules/better-sqlite3/build/Release
-	mkdir -p "$_bs3_release"
-	cp node_modules/better-sqlite3/build/Release/better_sqlite3.node "$_bs3_release/"
+  # 5) Place the compiled binding into the standalone bundle
+  local _bs3_release=.next/standalone/node_modules/better-sqlite3/build/Release
+  mkdir -p "$_bs3_release"
+  cp node_modules/better-sqlite3/build/Release/better_sqlite3.node "$_bs3_release/"
 
-	# 6) Remove arch-specific sharp bundles
-	rm -rf .next/standalone/node_modules/@img
+  # 6) Remove arch-specific sharp bundles
+  rm -rf .next/standalone/node_modules/@img
 
-	# 7) Copy pino runtime deps omitted by Next.js static analysis:
-	for _mod in pino-abstract-transport split2 process-warning; do
-		cp -r "node_modules/$_mod" .next/standalone/node_modules/
-	done
+  # 7) Copy pino runtime deps omitted by Next.js static analysis:
+  for _mod in pino-abstract-transport split2 process-warning; do
+    cp -r "node_modules/$_mod" .next/standalone/node_modules/
+  done
 }
 
 do_check() {
-	npm run test:unit
+  npm run test:unit
 }
 
 do_install() {
-	vmkdir usr/lib/omniroute/.next
-	vcopy .next/standalone/. usr/lib/omniroute/.next/standalone
+  vmkdir usr/lib/omniroute/.next
+  vcopy .next/standalone/. usr/lib/omniroute/.next/standalone
 
-	# Prevent removal of empty Next.js app router dirs by the post-install hook
-	for _d in \
-		.next/standalone/.next/server/app/dashboard \
-		.next/standalone/.next/server/app/dashboard/settings \
-		.next/standalone/.next/server/app/dashboard/providers; do
-		touch "${DESTDIR}/usr/lib/omniroute/${_d}/.keep"
-	done
+  # Prevent removal of empty Next.js app router dirs by the post-install hook
+  for _d in \
+    .next/standalone/.next/server/app/dashboard \
+    .next/standalone/.next/server/app/dashboard/settings \
+    .next/standalone/.next/server/app/dashboard/providers; do
+    touch "${DESTDIR}/usr/lib/omniroute/${_d}/.keep"
+  done
 
-	cat > "${WRKDIR}/omniroute" <<'EOF'
+  cat > "${WRKDIR}/omniroute" <<'EOF'
 #!/bin/sh
 export PORT="${PORT:-20128}"
 export DATA_DIR="${DATA_DIR:-${XDG_DATA_HOME:-${HOME}/.local/share}/omniroute}"
@@ -582,11 +582,11 @@ export APP_LOG_TO_FILE="${APP_LOG_TO_FILE:-false}"
 mkdir -p "${DATA_DIR}"
 exec node /usr/lib/omniroute/.next/standalone/server.js "$@"
 EOF
-	vbin "${WRKDIR}/omniroute"
+  vbin "${WRKDIR}/omniroute"
 }
 
 post_install() {
-	vlicense LICENSE
+  vlicense LICENSE
 }
 ```
 
@@ -594,29 +594,29 @@ post_install() {
 
 ### 環境變數
 
-| 多變的                                         | 預設                                              | 描述                                                                                          |
-| ---------------------------------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `JWT_SECRET`                                   | _（自動產生）_                                    | JWT簽章秘密—在第一次執行時自動產生並保留到`server.env`；當資料目錄是暫存目錄時明確設定它      |
-| `INITIAL_PASSWORD`                             | _（未設定）_                                      | 第一個登入密碼。 `.env.example`中為空，因此npm/source安裝時無需啟動，並且入門嚮導會要求提供它 |
-| `DATA_DIR`                                     | `~/.omniroute`                                    | 資料目錄（資料庫、使用情況、日誌）                                                            |
-| `PORT`                                         | 框架預設                                          | 服務連接埠（範例中為`20128` ）                                                                |
-| `HOSTNAME`                                     | 框架預設                                          | 綁定主機（Docker預設為`0.0.0.0`）                                                             |
-| `NODE_ENV`                                     | 運行時預設值                                      | 設定`production`進行部署                                                                      |
-| `NEXT_PUBLIC_BASE_URL`                         | `http://localhost:20128`                          | 公共基礎URL出現在儀表板上並暴露給伺服器（取代舊版`BASE_URL`）                                 |
-| `NEXT_PUBLIC_CLOUD_URL`                        | `https://omniroute.dev`                           | 雲端同步端點基礎URL （取代舊版`CLOUD_URL`）                                                   |
-| `API_KEY_SECRET`                               | _（自動產生）_                                    | HMAC產生的API金鑰的秘密—在第一次執行時自動產生並儲存到`server.env`                            |
-| `REQUIRE_API_KEY`                              | `false`                                           | 在`/v1/*`上強制執行 Bearer API金鑰                                                            |
-| `ALLOW_API_KEY_REVEAL`                         | `false`                                           | 允許經過驗證的儀表板使用者按需顯示完整儲存的API金鑰值                                         |
-| `PROVIDER_LIMITS_SYNC_INTERVAL_MINUTES`        | `70`                                              | 快取的提供者限制資料的伺服器端刷新節奏； UI刷新按鈕仍會觸發手動同步                           |
-| `PROVIDER_LIMITS_APIKEY_SYNC_INTERVAL_MINUTES` | _（關注`PROVIDER_LIMITS_SYNC_INTERVAL_MINUTES`）_ | API 金鑰（非 OAuth）連線上快取的提供者限制資料的伺服器端刷新節奏；unset 遵循OAuth間隔         |
-| `DISABLE_SQLITE_AUTO_BACKUP`                   | `false`                                           | 在writes/import/restore之前停用自動SQLite快照；手動備份仍然有效                               |
-| `APP_LOG_TO_FILE`                              | `true`                                            | 啟用應用程式和審核日誌輸出到磁碟                                                              |
-| `AUTH_COOKIE_SECURE`                           | `false`                                           | 強制`Secure` auth cookie（在HTTPS反向代理後面）                                               |
-| `CLOUDFLARED_BIN`                              | 未設定                                            | 使用現有的`cloudflared`二進位檔案而不是託管下載                                               |
-| `CLOUDFLARED_PROTOCOL`                         | `http2`                                           | 託管快速隧道的傳輸（`http2`、 `quic`或`auto`）                                                |
-| `OMNIROUTE_MEMORY_MB`                          | `512`                                             | MB中的Node.js堆限制                                                                           |
-| `PROMPT_CACHE_MAX_SIZE`                        | `50`                                              | 最大提示快取條目數                                                                            |
-| `SEMANTIC_CACHE_MAX_SIZE`                      | `100`                                             | 最大語意快取條目數                                                                            |
+| 多變的                                         | 預設                                                | 描述                                                                                          |
+| ---------------------------------------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `JWT_SECRET`                                   | _（自動產生）_                                      | JWT簽章秘密—在第一次執行時自動產生並保留到`server.env`；當資料目錄是暫存目錄時明確設定它      |
+| `INITIAL_PASSWORD`                             | _（未設定）_                                        | 第一個登入密碼。 `.env.example`中為空，因此npm/source安裝時無需啟動，並且入門嚮導會要求提供它 |
+| `DATA_DIR`                                     | `~/.omniroute`                                      | 資料目錄（資料庫、使用情況、日誌）                                                            |
+| `PORT`                                         | 框架預設                                            | 服務連接埠（範例中為`20128` ）                                                                |
+| `HOSTNAME`                                     | 框架預設                                            | 綁定主機（Docker預設為`0.0.0.0`）                                                             |
+| `NODE_ENV`                                     | 運行時預設值                                        | 設定`production`進行部署                                                                      |
+| `NEXT_PUBLIC_BASE_URL`                         | `http://localhost:20128`                            | 公共基礎URL出現在儀表板上並暴露給伺服器（取代舊版`BASE_URL`）                                 |
+| `NEXT_PUBLIC_CLOUD_URL`                        | `https://omniroute.dev`                             | 雲端同步端點基礎URL （取代舊版`CLOUD_URL`）                                                   |
+| `API_KEY_SECRET`                               | _（自動產生）_                                      | HMAC產生的API金鑰的秘密—在第一次執行時自動產生並儲存到`server.env`                            |
+| `REQUIRE_API_KEY`                              | `false`                                             | 在`/v1/*`上強制執行 Bearer API金鑰                                                            |
+| `ALLOW_API_KEY_REVEAL`                         | `false`                                             | 允許經過驗證的儀表板使用者按需顯示完整儲存的API金鑰值                                         |
+| `PROVIDER_LIMITS_SYNC_INTERVAL_MINUTES`        | `70`                                                | 快取的提供者限制資料的伺服器端刷新節奏； UI刷新按鈕仍會觸發手動同步                           |
+| `PROVIDER_LIMITS_APIKEY_SYNC_INTERVAL_MINUTES` | _(follows `PROVIDER_LIMITS_SYNC_INTERVAL_MINUTES`)_ | API 金鑰（非 OAuth）連線上快取的提供者限制資料的伺服器端刷新節奏；unset 遵循OAuth間隔         |
+| `DISABLE_SQLITE_AUTO_BACKUP`                   | `false`                                             | 在writes/import/restore之前停用自動SQLite快照；手動備份仍然有效                               |
+| `APP_LOG_TO_FILE`                              | `true`                                              | 啟用應用程式和審核日誌輸出到磁碟                                                              |
+| `AUTH_COOKIE_SECURE`                           | `false`                                             | 強制`Secure` auth cookie（在HTTPS反向代理後面）                                               |
+| `CLOUDFLARED_BIN`                              | 未設定                                              | 使用現有的`cloudflared`二進位檔案而不是託管下載                                               |
+| `CLOUDFLARED_PROTOCOL`                         | `http2`                                             | 託管快速隧道的傳輸（`http2`、 `quic`或`auto`）                                                |
+| `OMNIROUTE_MEMORY_MB`                          | `512`                                               | MB中的Node.js堆限制                                                                           |
+| `PROMPT_CACHE_MAX_SIZE`                        | `50`                                                | 最大提示快取條目數                                                                            |
+| `SEMANTIC_CACHE_MAX_SIZE`                      | `100`                                               | 最大語意快取條目數                                                                            |
 
 有關完整的環境變數參考，請參閱[README](../README.md) 。
 
@@ -629,7 +629,7 @@ post_install() {
 
 > 下面的列表是從`open-sse/config/providerRegistry.ts` v3.8.0 中精選的。雲端目錄（Gemini、 OpenRouter等）動態同步—以開啟完整的即時目錄**儀表板→提供者→ [provider] →可用型號**或致電`GET /api/models/catalog`。
 >
-> 如果提供者的內建清單發生了變化，請使用**從 /models 導入**在該頁面上（或啟用**自動同步**) 來拉取即時上游目錄。這在 v3.8.50 中針對LLM7.io (`gemini-3.1-flash-lite`) 和UncloseAI (`solidrust/Hermes-3-Llama-3.1-8B-AWQ`) 進行了驗證；在同一測試過程中，授粉匿名存取仍然受到上游限制。
+> 如果提供者的內建清單發生了變化，請使用**從/models導入**在該頁面上（或啟用**自動同步**) 來拉取即時上游目錄。这在 v3.8.50 中针对LLM7.io (`gemini-3.1-flash-lite`) 和UncloseAI (`solidrust/Hermes-3-Llama-3.1-8B-AWQ`) 进行了验证；在同一测试过程中，授粉匿名访问仍然受到上游限制。
 
 **Claude代碼 (`cc/`)** — Pro/Max OAuth: `cc/claude-opus-4-8`、 `cc/claude-opus-4-7`、 `cc/claude-opus-4-6`、 `cc/claude-opus-4-5-20251101`、 `cc/claude-sonnet-4-6`、 `cc/claude-sonnet-4-5-20250929`、 `cc/claude-haiku-4-5-20251001`
 
@@ -653,7 +653,7 @@ post_install() {
 
 **xAI (`xai/`)** — Grok本機： `xai/grok-4.3`、 `xai/grok-4.20-multi-agent-0309`、 `xai/grok-4.20-0309-reasoning`、 `xai/grok-4.20-0309-non-reasoning`
 
-**Mistral (`mistral/`)** —歐盟託管： `mistral/mistral-large-latest`、 `mistral/mistral-medium-3-5` （於 2027 年 4 月 30 日退役；使用`mistral/mistral-large-4`）、 `mistral/mistral-small-latest`、 `mistral/codestral-latest` （Mistral於 2026 年 12 月 31 日退役 Codestral ； OmniRoute從該日期起以 410 拒絕它）
+**Mistral (`mistral/`)** — EU-hosted: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5` (retires 2027-04-30; use `mistral/mistral-large-4`), `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral retires Codestral on 2026-12-31; OmniRoute rejects it with 410 from that date)
 
 **困惑（`pplx/`）** —搜尋增強： `pplx/sonar-deep-research`、 `pplx/sonar-reasoning-pro`、 `pplx/sonar-pro`、 `pplx/sonar`
 
@@ -671,9 +671,9 @@ post_install() {
 
 **Ollama雲 (`ollama-cloud/`)** ： `ollama-cloud/deepseek-v4-pro`、 `ollama-cloud/deepseek-v4-flash`、 `ollama-cloud/kimi-k2.6`、 `ollama-cloud/glm-5.1`、 `ollama-cloud/minimax-m2.7`、 `ollama-cloud/gemma4:31b`、 `ollama-cloud/qwen3.5:397b`
 
-**Gemini (Google雲`gemini/`)** ：從Google —沒有靜態清單即時同步每個API鑰。連接鑰匙**儀表板→提供者**然後使用**可用型號**導入目前目錄（例如`gemini/gemini-3-pro`、 `gemini/gemini-3-flash`）。
+**Gemini (Google雲`gemini/`)** ：從Google —沒有靜態清單中即時同步每個API密鑰。連接鑰匙**儀表板→提供者**然後使用**可用型號**導入目前目錄（例如`gemini/gemini-3-pro`、 `gemini/gemini-3-flash`）。
 
-#### 具有應用程式預設憑證的 Vertex AI
+### 具有應用程式預設憑證的 Vertex AI
 
 ADC預設為關閉。首先在伺服器上設定`OMNIROUTE_VERTEX_ADC=true` ：它允許無金鑰 Vertex 連線使用OmniRoute主機自己的Google Cloud 身分。
 
@@ -690,7 +690,7 @@ export GOOGLE_CLOUD_PROJECT=my-vertex-project
 
 連接項目優先於`GOOGLE_CLOUD_PROJECT`和`GCLOUD_PROJECT`。如果未設置，則服務帳戶檔案或Google Cloud 運行時可以提供其項目。 gcloud 使用者ADC檔案可以與 Vertex 資源項目分開設定配額項目。請參閱[Google Cloud的ADC設定指南](https://docs.cloud.google.com/docs/authentication/provide-credentials-adc)和[REST配額項目要求](https://docs.cloud.google.com/docs/authentication/rest)。
 
-**其他相容的提供者**（選定）： `cohere`、 `databricks`、 `snowflake`、 `together`、 `vertex`、 `alibaba`、 `alibaba-cn`、 `bedrock` （透過`aws-bedrock`）、 `azure-ai`、 `openrouter` `reka`直通目錄）、 `siliconflow`、 `hyperbolic`、 `huggingface`、 `featherless-ai`、 `cloudflare-ai`、 `scaleway`、 `deepinfra` `friendliai`、 `vercel-ai-gateway`、 `bazaarlink` `volcengine` `nous-research`、 `ai21` `gigachat`每個模型都在`providerRegistry.ts`中維護自己的模型列表，並且當提供者公開`/models`端點時可以自動同步。
+**其他相容的提供者**（選定）： `cohere`、 `databricks`、 `snowflake`、 `together`、 `vertex`、 `alibaba`、 `alibaba-cn`、 `bedrock` （透過`aws-bedrock`）、 `azure-ai` `reka` `openrouter` （直通目錄）、 `siliconflow`、 `hyperbolic`、 `huggingface`、 `featherless-ai`、 `cloudflare-ai`、 `scaleway`、 `deepinfra` `friendliai`、 `vercel-ai-gateway`、 `bazaarlink` `volcengine` `nous-research`、 `ai21` `gigachat`每個模型都在`providerRegistry.ts`中維護自己的模型列表，並且當提供者公開`/models`端點時可以自動同步。
 
 **IDs型號注意事項：** OmniRoute使用提供者本機IDs （`claude-opus-4-8`、 `gpt-5.5`、 `glm-5.1`、 `MiniMax-M2.7`、 `kimi-k2.5`、 `grok-4.20-0309-reasoning`）。有些IDs包含點版本，因為這是上游API所期望的。如果上面未列出型號，請執行`omniroute models --search <term>`或點擊`GET /api/models/catalog`來確認可用性。
 
@@ -742,21 +742,21 @@ To send a built-in **Anthropic** API-key connection through a gateway, edit the 
 
 #### 保留前綴
 
-前綴不能是內建提供者的 ID 或別名（例如`openai`、 `cf`），也不能是已停用提供者的 ID。模型解析器在自訂節點之前檢查內建 ID 和別名，因此使用這些前綴之一的節點永遠不會接收流量： `<prefix>/model`將轉至內建提供程序，或者如果該提供者已停用，則會失敗關閉。建立或編輯具有此類前綴的節點將被拒絕：
+前綴不能是內建提供者的 ID 或別名（例如`openai`、 `cf`），也不能是已停用提供者的 ID。模型解析器在自定义节点之前检查内置 ID 和别名，因此使用这些前缀之一的节点永远不会接收流量： `<prefix>/model`将转至内置提供程序，或者如果该提供程序已停用，则会失败关闭。建立或編輯具有此類前綴的節點將被拒絕：
 
 ```text
 prefix: "<prefix>" is a reserved provider prefix — choose a different prefix (reserved ids/aliases cannot be used for custom nodes because requests like <prefix>/model route to a built-in provider or fail closed when retired)
 ```
 
-選擇一個不同的前綴（`mygw`、 `acme-proxy`）。如果對自訂節點的請求失敗並出現命名內建提供者或其憑證的錯誤，請檢查該節點的前綴是否已保留：在此規則存在之前保存的節點仍會存儲，但它們的前綴路由到內建提供者。編輯節點並為其指定新的前綴。
+選擇一個不同的前綴（`mygw`、 `acme-proxy`）。如果对自定义节点的请求失败并出现命名内置提供程序或其凭据的错误，请检查该节点的前缀是否被保留：在此规则存在之前保存的节点仍会存储，但它们的前缀路由到内置提供程序。編輯節點並為其指定新的前綴。
 
 #### 每個連線網關選項
 
 這些密鑰位於連接的`providerSpecificData` （例如透過`PUT /api/providers/{id}`）：
 
-- `toolNameMaxLength` （整數，1–1024） —用於OpenAI聊天格式相容的連接，其網關拒絕長工具名稱。較長的名稱會作為短別名發送並在回應中恢復。 OpenAI、 Azure OpenAI、 Azure AI Foundry、 Mistral、 NVIDIA、 OpenCode Zen/Go和 Muse Code 的別名已超過 64 個字符，無需設定。連接值取代 Azure OpenAI / Azure AI Foundry 預設值（更嚴格網關後面的 Azure 連接）並設定自訂相容節點的限制； OpenAI、 Mistral、 NVIDIA、 OpenCode Zen/Go和 Muse Code 保留其註冊表限制並忽略它。
+- `toolNameMaxLength` （整數，1–1024） —用於OpenAI聊天格式相容的連接，其網關拒絕長工具名稱。較長的名稱會作為短別名發送並在回應中恢復。 OpenAI、 Azure OpenAI、 Azure AI Foundry、 Mistral、 NVIDIA、 OpenCode Zen/Go和 Muse Code 的別名已超過 64 個字符，無需設定。连接值替换 Azure OpenAI / Azure AI Foundry 默认值（更严格网关后面的 Azure 连接）并设置自定义兼容节点的限制； OpenAI、 Mistral、 NVIDIA、 OpenCode Zen/Go和 Muse Code 保留其注册表限制并忽略它。
 - `quotaEndpoint` —閘道的quota/credits端點，讀取儀表板配額條和配額感知路由。適用於 OpenAI 和 Anthropic 相容連接；完整的形狀記錄在`open-sse/services/usage/openaiCompatible.ts`中。
-- `cache.cacheControlPassthrough`：將其設為`"openai-format"`以將客戶端`cache_control`標記保留在 OpenAI 格式請求中，供接受它們的上游（例如LiteLLM或 Anthropic 相容代理）使用。預設情況下它是關閉的。與 OpenAI 相容的連線也出現在儀表板中，如下所示**快取控制透傳**在「新增」和「編輯連線」對話方塊中。該選項本身還不夠。和**客戶端快取控制**自動（預設）時，僅針對Claude程式碼請求保留標記，且僅當連線也將`cache.supportsPromptCaching`設為`true`時，如下例所示。若要為每個客戶保留它們，請選擇**永遠保存**反而。 `PUT`會取代整個`cache`對象，因此發送兩個金鑰。
+- `cache.cacheControlPassthrough`：将其设置为`"openai-format"`以将客户端`cache_control`标记保留在 OpenAI 格式请求中，供接受它们的上游（例如LiteLLM或 Anthropic 兼容代理）使用。預設情況下它是關閉的。與 OpenAI 相容的連線也出現在儀表板中，如下所示**快取控制透傳**在「新增」和「編輯連線」對話方塊中。該選項本身還不夠。和**客戶端快取控制**自動（預設）時，僅當連線也將`cache.supportsPromptCaching`設定為`true`時才保留標記，如下例所示。要讓它們保持沒有該密鑰，請保持直通並設置**客戶端快取控制**到**Always Preserve** 。 `PUT`會取代整個`cache`對象，因此發送兩個金鑰。
 
 ```json
 {
@@ -794,7 +794,7 @@ OMNIROUTE_PEER_MAX_HOPS=4
 
 只有發送到明確列入白名單的對等點URL的請求才會收到`X-OmniRoute-Peer-Trace`標頭。閘道拒絕重複實例ID或使用HTTP `508 Loop Detected`耗盡跳預算；一般上游提供者不接收對等元資料。
 
-對等連結不是資料庫複製或主機故障轉移。每個網關保留獨立的SQLite狀態、快取、速率計數器和會話。使用運行狀況檢查的反向代理或客戶端故障轉移來實現active/passive或active/active可用性，並且切勿將一個SQLite資料庫掛載到多個正在運行的OmniRoute實例中。
+對等連結不是資料庫複製或主機故障轉移。每個網關保留獨立的SQLite狀態、快取、速率計數器和會話。使用运行状况检查的反向代理或客户端故障转移来实现active/passive或active/active可用性，并且切勿将一个SQLite数据库挂载到多个正在运行的OmniRoute实例中。
 
 ### 專用提供者路線
 
@@ -956,7 +956,7 @@ Chain: production-fallback
 非常適合編碼代理（OpenCode、 Claude Code、 Cursor、 Cline）。最初路由到前緣推理模型，在配額耗盡或錯誤時回退到快速編碼模型。
 
 - **儀表板**：組合→新組合→名稱： `agent-coding` →策略： `Priority`
-- **型號**:
+- **型號**：
   1. `claude/claude-sonnet-4-6` （主要編碼代理）
   2. `openai/gpt-4o` （二次高容量後備）
   3. `deepseek/deepseek-v4-flash` （高效率、高性價比的後備）
@@ -982,7 +982,7 @@ curl -X POST http://localhost:20128/api/combos \
 連結多個免費層和無密鑰提供者，以最大限度地延長正常運行時間，而無需API成本。
 
 - **策略**： `Least Used`或`Round Robin` （跨配額分配負荷）
-- **型號**:
+- **型號**：
   1. `groq/llama-3.3-70b-versatile`
   2. `gemini/gemini-2.5-flash`
   3. `cerebras/gpt-oss-120b`
@@ -999,7 +999,7 @@ omniroute combo create free-stack \
 將專門的視覺模型與高速文字生成配對，以實現涉及圖像理解和程式碼生成的工作流程。
 
 - **圖案**：一個`Priority`組合，首先列出具有視覺功能的模型，最後列出高吞吐量text/code模型。
-- **型號**:
+- **型號**：
   1. `gemini/gemini-2.5-pro` （強image/multimodal理解）
   2. `openai/gpt-4o` （平衡願景與工具使用）
   3. `deepseek/deepseek-v4-flash` （Text/code一代）
@@ -1084,7 +1084,7 @@ curl -X POST http://localhost:20128/api/db-backups/import \
 | ---------- | -------------------------------------------------------------------------------------------------------------- |
 | **一般的** | 系統儲存工具、預設行為、端點隧道可見性                                                                         |
 | **外貌**   | 主題控制 (light/dark/system)、側邊欄可見、 Cloudflare/Tailscale/ngrok隧道卡的面板切換                          |
-| **AI**     | 思維預算（直通/自動條帶/自訂/自適應—參見[THINKING_BUDGET](./THINKING_BUDGET.md) ），全域系統提示，表示快取統計 |
+| **AI**     | 思考預算（直通/自動條帶/自訂/自適應—參見[THINKING_BUDGET](./THINKING_BUDGET.md) ）、全域系統提示、提示快取統計 |
 | **安全**   | Login/Password設定、 IP存取控制、 `/models`的API驗證、提供者封鎖、提示注入防護                                 |
 | **路由**   | 全域路由策略（首先填充/循環/ P2C /隨機/最少使用/成本最佳化）、通配符模型別名、後備鏈、組合預設值               |
 | **彈性**   | 請求佇列、連接冷卻、提供者斷路器配置和等待冷卻行為                                                             |
@@ -1130,10 +1130,10 @@ Content-Type: multipart/form-data
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@audio.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
-`deepgram/nova-3`是 Deepgram 的原生路由，需要 Deepgram API金鑰。如果僅配置了OpenRouter ，則使用`openrouter/deepgram/nova-3`。
+前綴選擇提供者。當該提供者沒有金鑰時，請求將發送到列出相同模型的第一個連接的提供程序，因此如果只有OpenRouter有金鑰，則`deepgram/nova-3`會通過OpenRouter 。
 
 **語音轉文字（轉錄）**提供者：
 
@@ -1144,6 +1144,10 @@ curl -X POST http://localhost:20128/v1/audio/transcriptions \
 - `nvidia/` （鸚鵡、金絲雀）
 - `huggingface/` （耳語變體）
 - `qwen/`
+- `lemonfox/` （耳語large-v3）
+- `speechflow/` （將音訊讀取為英語，除非要求指定一種語言）
+- `voicegain/` （最多 60 秒的音訊）
+- `google-cloud-speech/` （大約一分鐘的音頻，沒有MP3）
 
 **文字轉語音 (`POST /v1/audio/speech`)**提供者：
 
@@ -1161,6 +1165,8 @@ curl -X POST http://localhost:20128/v1/audio/transcriptions \
 - `xiaomi-mimo/`
 - `coqui/`, `tortoise/`
 - `qwen/`
+- `speechify/`, `lemonfox/`, `unreal-speech/`, `rime/`
+- `typecast/`, `camb-ai/`, `smallest-ai/`, `google-cloud-tts/`
 
 支援的轉錄音訊格式： `mp3`、 `wav`、 `m4a`、 `flac`、 `ogg`、 `webm`。 TTS輸出格式取決於提供者（mp3、wav、opus、pcm、mulaw）。
 
@@ -1181,7 +1187,7 @@ curl -X POST http://localhost:20128/v1/audio/transcriptions \
 
 全域組合預設值可以在**儀表板→設定→路由→組合預設值**。預設情況下，組合目標逾時繼承目前請求逾時。使用**目標超時（秒）**只有當較短的每個目標限制應觸發更快的回退時，才在組合預設值或單一組合上。
 
-零延遲組合最佳化是可選的。離開**零延遲優化**停用以防止這些延遲功能與後備目標競爭、根據TTFT歷史跳過目標或壓縮後備請求；啟用它允許配置對沖、預測TTFT跳過和主動回退壓縮，以犧牲routing/request保真度來降低尾部延遲。
+零延遲組合最佳化是可選的。離開**零延遲優化**停用以防止這些延遲功能與回退目標競爭、根據TTFT歷史跳過目標或壓縮回退請求；啟用它允許配置對沖、預測TTFT跳過和主動回退壓縮，以犧牲routing/request保真度來降低尾部延遲。
 
 停用**推理令牌緩衝區**當上游提供者需要嚴格的`max_tokens` / `maxOutputTokens`限制時。啟用後，組合路由只會為具有已知輸出上限的模型添加推理模型餘裕，並在安全緩衝值超過該上限時保持客戶端令牌限制不變。如果客戶端限制已經高於已知上限， OmniRoute在發送上游請求之前將其限製到該上限。
 
@@ -1235,19 +1241,19 @@ curl -X POST http://localhost:20128/v1/chat/completions \
 
 ---
 
-## 🔌 MCP 與 A2A 整合
+## 🔌 MCP和A2A集成
 
-OmniRoute 同時是 **MCP 伺服器**（Model Context Protocol，模型上下文協定）與 **A2A 伺服器**（Agent-to-Agent JSON-RPC 2.0）。任何與 MCP 相容的 IDE 或代理程式主機都能直接呼叫 OmniRoute 工具，無需額外的包裝層。
+OmniRoute既是**MCP伺服器**（模型上下文協定）和**A2A伺服器**（代理到代理 JSON-RPC 2.0）。任何 MCP 相容的IDE或代理主機都可以直接呼叫OmniRoute工具—無需額外的包裝器。
 
-### MCP 傳輸方式
+### MCP運輸
 
-- **SSE**：`http://localhost:20128/api/mcp/sse`
-- **可串流 HTTP**：`http://localhost:20128/api/mcp/stream`
-- **stdio**：`omniroute --mcp`（適用於偏好 stdio 的 IDE 外掛程式）
+- **SSE**: `http://localhost:20128/api/mcp/sse`
+- **串流媒體HTTP** ： `http://localhost:20128/api/mcp/stream`
+- **標準輸入輸出**： `omniroute --mcp` （適用於偏好 stdio 的IDE插件）
 
-### 連接 Claude Desktop
+### 連接Claude桌面
 
-編輯 `~/Library/Application Support/Claude/claude_desktop_config.json`（macOS），或 Windows/Linux 上的對應檔案：
+編輯`~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) 或Windows/Linux上的等效項：
 
 ```json
 {
@@ -1260,13 +1266,13 @@ OmniRoute 同時是 **MCP 伺服器**（Model Context Protocol，模型上下文
 }
 ```
 
-### 連接 Cursor / Continue / VS Code MCP
+### 連接Cursor / 繼續 / VS代碼MCP
 
-使用 SSE URL `http://localhost:20128/api/mcp/sse`，以及在**儀表板 → API 金鑰**中產生的 Bearer API 金鑰。
+使用SSE URL `http://localhost:20128/api/mcp/sse`和產生的 Bearer API鑰**儀表板→ API按鍵**。
 
-### 權限範圍
+### 範圍
 
-MCP 目前定義了 32 個具名權限範圍。每個 Bearer 金鑰都能限制為僅可存取特定權限範圍——如需具權威性的權限範圍與工具清單，請參閱 [MCP-SERVER.md](../frameworks/MCP-SERVER.md)；如需 JSON-RPC 結構描述，請參閱 [A2A-SERVER.md](../frameworks/A2A-SERVER.md)。
+MCP定義命名範圍。每個 Bearer key 都可以限制在特定範圍內， —請參閱[MCP-SERVER.md](../frameworks/MCP-SERVER.md)以了解權威範圍和工具清單，請參閱[A2A-SERVER.md](../frameworks/A2A-SERVER.md)以了解 JSON-RPC 架構。
 
 ---
 

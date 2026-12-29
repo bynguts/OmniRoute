@@ -51,11 +51,11 @@ Entwickelt das vorhandene `SearchForm` + `ResultsPanel` + `RerankPanel` zu einer
 
 Neue Registerkarte zum Extrahieren von Inhalten aus einem URL über `POST /v1/web/fetch` (erstellt in Plan 05):
 
-- Eingabe: URL + -Ganzseitenauswahl zum Umschalten + -Formats (Markdown / Text / HTML).
+- Eingabe: URL + ganzseitiges Umschalten + -Formatselektors (Markdown / Text / HTML).
 - Senden Sie → holen Sie → und rendern Sie `ScrapeResult.tsx`.
 - `ScrapeResult` rendert Markdown-Vorschau + raw umschalten.
 - Cap: wenn Antworttext >** 256 KB** , UI zeigt `(truncated, view raw)` und wird roh in einem Monaco-Modal (D21) geöffnet.
-- Metadaten-Panel: Anbieter (firecrawl/jina-reader/tavily-search/tinyfish/nimble-search/anysearch-search/parallel-search/keenable-search), Latenz, Kosten, Antwortgröße, Anzahl der Links.
+- Metadaten-Panel: Anbieter (einer von `WEB_FETCH_PROVIDERS` in `open-sse/config/webFetchProviders.ts`), Latenz, Kosten, Antwortgröße, Anzahl der Links.
 - Verwendet `useScrapeFetch.ts` Hook.
 
 ### Tab „Vergleichen“.
@@ -118,7 +118,7 @@ Jede erfolgreiche, nicht leere Upstream-Anfrage kostet** 0,00075 $** , unabhäng
 
 `ProviderCatalog.tsx` stellt die vollständige Anbieterliste von `GET /api/search/providers` bereit (in F4 um Abrufanbieter erweitert):
 
-| `kind` | `"search"` (24 Anbieter) oder `"fetch"` (Firecrawl, Jina-Reader, Tavily-Search, Tinyfish, Nimble-Search, Anysearch-Search, Parallel-Search, Keenable-Search) |
+| `kind` | `"search"` (`SEARCH_PROVIDERS` in `open-sse/config/searchRegistry.ts`) oder `"fetch"` (`WEB_FETCH_PROVIDERS` in `open-sse/config/webFetchProviders.ts`) |
 
 Der Status ist** zum Zeitpunkt der Anfrage abgeleitet** indem überprüft wird, ob Anmeldeinformationen vorhanden sind und ob sich alle Schlüssel derzeit im Cooldown befinden.
 
@@ -142,7 +142,7 @@ Für diese Funktion war nur eine Backend-Änderung erforderlich:
 
 `src/app/api/search/providers/route.ts` wurde erweitert auf:
 
-- Fügen Sie jeden Abrufanbieter (`firecrawl`, `jina-reader`, `tavily-search`, `tinyfish`, `nimble-search`, `anysearch-search`, `parallel-search`, `keenable-search`) in das Array ein.
+- Fügen Sie jeden Abrufanbieter (`WEB_FETCH_PROVIDERS` in `open-sse/config/webFetchProviders.ts`) in das Array ein.
 - Fügen Sie `kind: "search" | "fetch"` zu jedem Artikel hinzu.
 - Fügen Sie `status: "configured" | "missing" | "rate_limited"` hinzu, das vom Status der Live-Anmeldeinformationen abgeleitet ist.
 - Behalten Sie die Abwärtskompatibilität bestehender — Felder (`id`, `name` usw.) unverändert bei.

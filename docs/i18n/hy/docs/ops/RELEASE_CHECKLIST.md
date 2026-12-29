@@ -210,7 +210,7 @@ unit շարդեր, integration, vitest, lint/typecheck, docs-sync, `check:pack-a
 - [ ] Կառուցումներ փորձարկվել են `:win`, `:mac`, `:linux` ից առնվազն մեկի համար
 - [ ] Կոդի ստորագրման վկայականները ժամկետանց չեն (ստորագրման դեպքում)
 - [ ] `electron/package.json` տարբերակը համապատասխանում է `package.json` արմատին
-- [ ] Ավտոմատ թարմացվող ալիքի ցուցիչը թարմացվել է, եթե թողարկվի `stable`
+- [ ] Ավտոմատ թարմացվող ալիքի ցուցիչը թարմացվել է `stable` ին ազատելու դեպքում
 
 ### Կառուցման դասավորությունը
 
@@ -222,7 +222,7 @@ unit շարդեր, integration, vitest, lint/typecheck, docs-sync, `check:pack-a
 | `.build/` | Կառուցեք միջանկյալ — `next build` ելք (`distDir`)        | Ոչ (անտեսված) |
 | `dist/`   | Առաքվող npm փաթեթ — հավաքված `assembleStandalone` կողմից | Ոչ (անտեսված) |
 
-> **Օպերատորի նշում.** հեռավոր VPS պատկերների գրացուցակը մնում է `/usr/lib/node_modules/omniroute/app/`: Միայն** ռեպո-ում** build output տեղափոխվել (`app/` → `dist/`). Հմտությունների տեղակայումը rsync `dist/` բովանդակությունը հեռավոր `app/` dir — չի պահանջվում VPS ճանապարհի փոփոխություններ:
+> **Օպերատորի նշում.** հեռավոր VPS պատկերների գրացուցակը մնում է `/usr/lib/node_modules/omniroute/app/`: Միայն** ռեպո-ում** build output տեղափոխվել (`app/` → `dist/`). Հմտությունների տեղակայումը rsync `dist/` բովանդակությունը հեռավոր `app/` dir — չի պահանջվում VPS ուղու փոփոխություններ:
 
 **Մեկ կառուցման հոսք.**
 
@@ -234,12 +234,12 @@ npm run build:release
   └─ writes dist/BUILD_SHA       (HEAD sentinel)
 ```
 
-Կատարեք NOT գործարկեք `npm run build` որին հաջորդում է առանձին `npm run build:cli` — տեղակայման համար, օգտագործեք `npm run build:release`, որը մաքուր վերակառուցում է + պահակետը մեկ հրամանով:
+Կատարեք NOT գործարկեք `npm run build` որին հաջորդում է առանձին `npm run build:cli` — տեղակայման համար, օգտագործեք `npm run build:release` որը մաքուր վերակառուցում է + պահակետը մեկ հրամանով:
 
 ### Արտեֆակտի վավերացում
 
 - [ ] `npm run build:release` հաջողվում է եւ `dist/BUILD_SHA` == `git rev-parse --short HEAD`
-- [ ] `npm run check:pack-artifact` մաքուր — չկա `app.__qa_backup`, `scripts/scratch`, `package-lock.json` կամ այլ տեղական մնացորդ
+- [ ] `npm run check:pack-artifact` մաքուր — չկա `app.__qa_backup`, `scripts/scratch`, `package-lock.json` կամ այլ տեղական մնացորդներ
 - [ ] `dist/server.js` գոյություն ունի կառուցելուց հետո
 - [ ] Լրացուցիչ տեղային փաթեթավորված ժամանակի ծուխ. `npm run dev:candidate -- validate` `npm run dev:candidate -- build` ից հետո խցկում է փաթեթավորված tarball-ը մեկուսացված `DATA_DIR` վրա և ստուգում `/api/health` + `/v1/models` (տես [Ներդրում Golden Path](CONTRIBUTION_GOLDEN_PATH.md#local-candidate-loop) )
 
@@ -251,6 +251,7 @@ npm run build:release
   - Բացում է GitHub Release-ը փոփոխության լոգի մարմնով
   - Կցում է Electron տեղադրողներին (եթե կառուցված է)
 - [ ] Կամ ձեռքով.
+
   ```bash
   git tag -a vX.Y.Z -m "Release vX.Y.Z"
   git push origin vX.Y.Z
@@ -335,34 +336,25 @@ npm run build:release
 - [ ] `curl -H "X-Forwarded-For: 1.2.3.4" http://localhost:20128/api/services/cliproxy/start` վերադարձնում է `403 LOCAL_ONLY`
 - [ ] `/api/services/*`-ի սխալների պատասխանները չեն պարունակում `err.stack` կամ բացարձակ ֆայլային ուղիներ
 
-## v3.8.0+-ի ստուգումներ
+## v3.8.0 + ստուգումներ
 
-v3.8.x-ի որևէ թողարկում հրապարակելուց առաջ ստուգեք նաև հետևյալ կետերը՝
+Նախքան ցանկացած v3.8.x թողարկում առաքելը, ստուգեք այս լրացուցիչ տարրերը.
 
-- [ ] `omniroute --tray`-ը գործարկվում է macOS-ում (systray2-ը տեղադրված է `~/.omniroute/runtime/`-ում)
-- [ ] `omniroute --tray`-ը գործարկվում է Linux-ում (պահանջում է DISPLAY, իսկ չսահմանված լինելու դեպքում՝ պատշաճ սխալ)
-- [ ] `omniroute --tray`-ը գործարկվում է Windows-ում (PowerShell NotifyIcon, առանց լրացուցիչ երկուական ֆայլերի)
-- [ ] `omniroute config tray enable`-ը ստեղծում է ավտոմեկնարկի գրառում, իսկ անջատումը հեռացնում է այն
-- [ ] `npm install -g omniroute@<this-version>`-ը կատարում է postinstall-ը՝ առանց ճակատագրական ելքի
-- [ ] Թարմացման ուղին պահպանում է ընտրովի կախվածությունները․ `omniroute update --apply`-ը և ավտոմատ թարմացնողը
-      գործարկում են `npm install -g … --include=optional`, որպեսզի `optionalDependencies`-ը (better-sqlite3,
-      keytar, tls-client և llmlingua SLM փաթեթակույտը՝ `@atjsh/llmlingua-2@2.0.5`,
-      `js-tiktoken`) պահպանվեն թարմացումից հետո։ Ultra `modelPath` SLM մակարդակին անհրաժեշտ է նաև
-      tinybert մոդելը, որն առաջին օգտագործման ժամանակ ավտոմատ ներբեռնվում է `${DATA_DIR}/models/llmlingua`։ Postinstall-ը
-      (`scripts/build/colocateOptionals.mjs`) այնուհետև SLM-ի ընտրովի կախվածությունների ամբողջությունը համատեղ տեղադրում է
-      `dist/node_modules`-ում, որպեսզի worker-ը գտնի `@huggingface/transformers` ^4.2.0-ի ՄԵԿ
-      օրինակ․ ինքնուրույն trace-ը փաթեթավորում է միայն transformers-ը, ոչ թե դինամիկ ներմուծվող
-      ընտրովի կախվածությունները, ուստի առանց սրա worker-ը կբեռներ llmlingua-2-ը root-ի transformers-ի հետ,
-      և SLM մակարդակն աննկատ կանցներ fail-open ռեժիմի։
-- [ ] `omniroute status`-ը աշխատում է առանց `.env`-ի (CLI token-ի ուղի, միայն loopback)
+- [ ] `omniroute --tray` կոշիկներ macOS ում (systray2-ը տեղադրված է `~/.omniroute/runtime/` ում)
+- [ ] `omniroute --tray` կոշիկներ Linux վրա (պահանջում է DISPLAY; նրբագեղ սխալ, եթե չի դրված)
+- [ ] `omniroute --tray` կոշիկներ Windows վրա (PowerShell NotifyIcon, առանց լրացուցիչ երկուականների)
+- [ ] `omniroute config tray enable` ստեղծում է autostart մուտք; անջատելը հեռացնում է այն
+- [ ] `npm install -g omniroute@<this-version>` աշխատում է postinstall առանց ճակատագրական ելքի
+- [ ] Թարմացման ուղին պահպանում է ընտրովի խորքերը. `omniroute update --apply` և ավտոմատ թարմացնողը գործարկվում են `npm install -g … --include=optional` այնպես, որ `optionalDependencies` (better-sqlite3, keytar և llmlingua SLM ստեկը. `@atjsh/llmlingua-2@3.0.0`, `@huggingface/transformers`, `js-tiktoken`) գոյատևում են թարմացումից: Ultra `modelPath` SLM մակարդակին անհրաժեշտ է նաև tinybert մոդելը, որն առաջին անգամ օգտագործելուց հետո ավտոմատ կերպով ներբեռնվի `${DATA_DIR}/models/llmlingua` ում: Postinstall-ը (`scripts/build/colocateOptionals.mjs`), այնուհետև տեղադրում է SLM կամընտիր փակումը `dist/node_modules` ում, որպեսզի աշխատողը լուծի SINGLE `@huggingface/transformers` ^4.3.2 օրինակը — առանձին հետքը միավորում է միայն տրանսֆորմատորները, ոչ թե դինամիկ ներմուծվող ընտրանքները, այնպես որ առանց դրա աշխատողը կբեռներ llmlingua-2 և տրանսֆորմատորը SLM վրա:
+- [ ] `omniroute status` աշխատում է առանց `.env` (CLI նշանային ուղի, միայն շրջադարձ)
 - [ ] `curl http://localhost:20128/api/shutdown` վերադարձնում է 401 (միշտ պաշտպանված երթուղի)
-- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` վերադարձնում է 401 (loopback-ի պաշտպանություն)
-- [ ] Առաջին գործարկման ժամանակ SQLite runtime-ը որոշվում է որպես `bundled` (ներկառուցված երկուական ֆայլը վավեր է հարթակի համար)
-- [ ] `node_modules/better-sqlite3`-ը ջնջելու դեպքում SQLite runtime-ը հետադարձաբար անցնում է `runtime`-ի
-- [ ] Խելացի MCP զտիչը սեղմում է իրական `playwright-mcp browser_snapshot` ելքը (≥50% կրճատում)
-- [ ] Բոլոր 10 `skills/omniroute*/SKILL.md` ֆայլերը հրապարակայնորեն հասանելի են GitHub-ի raw URL-ով
-- [ ] Առաջնային կարգավորման հրաշագործը թարմ տեղակայման ժամանակ ցուցադրում է «Ինչպես է այն աշխատում» մակարդակների շրջայցի քայլը
-- [ ] Գլխավոր վահանակի մակարդակների ծածկույթի վիջեթը ցուցադրում է կազմաձևված/ակտիվ քանակները
+- [ ] `curl -H "host: evil.com" http://localhost:20128/api/mcp/sse` վերադարձնում է 401 (loopback guard)
+- [ ] SQLite գործարկման ժամանակն առաջին գործարկման ժամանակ որոշվում է `bundled` (կապված երկուական վավեր է հարթակի համար)
+- [ ] SQLite գործարկման ժամանակը վերադառնում է `runtime`, երբ `node_modules/better-sqlite3` ջնջվում է
+- [ ] Խելացի MCP ֆիլտրը սեղմում է իրական `playwright-mcp browser_snapshot` ելքը (≥ 50% կրճատում)
+- [ ] Բոլոր 10 `skills/omniroute*/SKILL.md` ֆայլերը հասանելի են հանրությանը հում GitHub URL միջոցով
+- [ ] Ներբեռնման հրաշագործը ցույց է տալիս «Ինչպես է այն աշխատում» մակարդակի շրջագայության քայլը նոր կարգավորումից հետո
+- [ ] Տան վահանակի մակարդակի ծածկույթի վիջեթը ցույց է տալիս configured/active հաշվարկները
 
 ---
 

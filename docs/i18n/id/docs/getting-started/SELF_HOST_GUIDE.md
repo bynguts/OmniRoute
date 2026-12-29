@@ -6,11 +6,13 @@
 
 > **TL;DR** — tiga perintah, satu titik akhir lokal, tanpa biaya bulanan. Tidak ada penagihan SaaS, tidak ada isolasi multi-penyewa, tidak ada hop pemrosesan cepat yang dihosting. Permintaan Anda langsung menuju ke penyedia yang Anda pilih.
 
+<!-- -->
+
 > **Catatan versi:** aliran ini berlaku dari** v3.8.51** pada. Dua file yang digunakannya (`docker-compose.selfhost.yml` dan `.env.selfhost.example`) tidak ada di v3.8.50 atau tag sebelumnya. Pada v3.8.50, gunakan [aliran `docker run` kontainer tunggal di Panduan Docker](../guides/DOCKER_GUIDE.md#quick-run).
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env      # then edit the 2 lines marked "EDIT ME"
@@ -47,11 +49,11 @@ Tidak diperlukan rantai alat build, tidak ada Node, tidak diperlukan klon git: A
 
 ## Langkah 1 — Konfigurasi (1 mnt)
 
-Unduh dua file self-host ke dalam direktori kosong, sematkan ke tag rilis, dan buat `.env` Anda dari templat:
+Unduh dua file self-host ke direktori kosong dan buat `.env` Anda dari template. Cabang `main` menyimpan rilis terbaru:
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env
@@ -84,7 +86,7 @@ Variabel lain (`DASHBOARD_PORT`, `API_PORT`, `LIVE_WS_PORT`, `OMNIROUTE_MEMORY_M
 docker compose -f docker-compose.selfhost.yml up -d
 ```
 
-Menarik `cheaperinference/omniroute:latest` (multi-arch AMD64 + ARM64, ~ 530 MB dikompresi) dan `redis:8.8.5-alpine`, memulai keduanya, dan menunggu Redis berfungsi sebelum aplikasi melakukan booting.
+Menarik `cheaperinference/omniroute:latest` (multi-arch AMD64 + ARM64, ~ 530 MB dikompresi) dan `redis:8.8.6-alpine`, memulai keduanya, dan menunggu Redis berfungsi sebelum aplikasi melakukan booting.
 
 ### Langkah 3 — Verifikasi (30 detik)
 
@@ -184,15 +186,21 @@ Untuk domain TLS / a, jalankan Caddy atau Traefik di depan dan tinggalkan `APP_B
 
 - **Direktur data** : `./data` (diikat ke `/app/data`). Semua SQLite DBs, migrasi, jejak audit, dan kunci penyedia terenkripsi ada di sini.
 - **Cadangan** : pencadangan otomatis SQLite diaktifkan secara default (`DISABLE_SQLITE_AUTO_BACKUP` tidak disetel → diaktifkan). Untuk cuplikan manual:
+
   ```bash
   ./bin/snapshot-data.sh
   ```
+
   Pulihkan dengan `./bin/restore-data.sh`.
+
 - **Setel ulang kata sandi dasbor** :
+
   ```bash
   docker exec -it omniroute node bin/reset-password.mjs
   ```
+
 - **Setel ulang kebijakan** (routing/failover/quota ke default pabrik):
+
   ```bash
   docker exec -it omniroute node bin/restore-policies.sh
   ```
@@ -204,7 +212,7 @@ Untuk domain TLS / a, jalankan Caddy atau Traefik di depan dan tinggalkan `APP_B
 <details>
 <summary><code>cp: cannot stat '.env.selfhost.example': No such file or directory</code></summary>
 
-File self-host tidak ada di direktori Anda saat ini. Unduh terlebih dahulu (lihat [Langkah 1](#step-1--configure-1-min) ); mereka dikirimkan mulai dari v3.8.51, jadi URLs yang disematkan tag tidak ada untuk v3.8.50 atau lebih lama. Pada v3.8.50 gunakan [aliran `docker run`](../guides/DOCKER_GUIDE.md#quick-run).
+File self-host tidak ada di direktori Anda saat ini. Unduh terlebih dahulu (lihat [Langkah 1](#step-1--configure-1-min) ). Itu untuk v3.8.51 dan lebih baru. Pada v3.8.50 gunakan [`docker run` flow](../guides/DOCKER_GUIDE.md#quick-run).
 </details>
 
 <details>
@@ -247,7 +255,7 @@ Naikkan `OMNIROUTE_MEMORY_MB` di `.env` (misalnya `4096`), lalu `docker compose 
 
 Dua cara untuk memperbaikinya, tanpa mengubah default yang terdokumentasi:
 
-- **`chown` direktori host** kepada pengguna penampung sehingga pengikatan pengikatan dapat ditulisi. Gambar berjalan sebagai pengguna `node` (UID/GID 1000): `sudo chown -R 1000:1000 ./data`.
+- **`chown` direktori host** kepada pengguna penampung sehingga pengikatan pengikatan dapat ditulisi. Gambar dijalankan sebagai pengguna `node` (UID/GID 1000): `sudo chown -R 1000:1000 ./data`.
 - **Ikut serta dalam volume bernama yang dikelola Docker** alih-alih bind mount: di `docker-compose.selfhost.yml`, beri komentar pada baris `- ./data:/app/data` dan batalkan komentar pada alternatif `- omniroute-data:/app/data` tepat di bawahnya, ditambah entri `omniroute-data:` di bawah `volumes:` tingkat atas. Perhatikan bahwa ini mengubah tempat data Anda berada:
   - volume bernama baru dimulai** kosong** — pada instalasi yang sudah ada, salin `./data` ke dalamnya terlebih dahulu, atau OmniRoute akan boot sebagai instance baru;
   - `bin/snapshot-data.sh` dan `bin/restore-data.sh` read/write `./data` di host secara langsung, sehingga mereka tidak akan melihat konten volume bernama kecuali Anda mencadangkannya secara terpisah, misalnya:

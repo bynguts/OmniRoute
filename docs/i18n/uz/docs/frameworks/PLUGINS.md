@@ -26,7 +26,7 @@ omniroute plugin install .
 
 ## Plagin anatomiyasi
 
-Plagin `omniroute-cmd-<name>` (yoki `@scope/omniroute-cmd-<name>`) nomli npm paketidir.
+Plagin `omniroute-cmd-<name>` (yoki `@scope/omniroute-cmd-<name>`) deb nomlangan npm paketidir.
 
 ```
 omniroute-cmd-myplugin/
@@ -74,6 +74,8 @@ export function register(program, ctx) {
     });
 }
 ```
+
+`--base-url`, `--context` va `--api-key` `omniroute` ning variantlari. Ularni buyrug'ingizda yana e'lon qilmang: ularni yuqoridagi kabi `cmd.optsWithGlobals()` dan o'qing.
 
 ## Plagin konteksti API'si
 

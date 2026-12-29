@@ -163,7 +163,7 @@ Kinakalkula ng `usageAnalytics.ts` module ang mga widget ng dashboard mula sa ra
 | `90d`    | Huling 90 araw                          | Quarterly analysis                 |
 | `ytd`    | Mula noong Enero 1 ng kasalukuyang taon | Taunang pagsubaybay sa badyet      |
 | `all`    | Sa lahat ng oras                        | Panghabambuhay na istatistika      |
-| `custom` | start/end na tinukoy ng user            | Mga pag-audit, mga ad-hoc na query |
+| `custom` | start/end na tinukoy ng user            | Mga pag-audit, ad-hoc na mga query |
 
 ### Na-compute ang Mga Widget ng Dashboard
 
@@ -382,7 +382,7 @@ Ang pagpapanatili ng kasaysayan ng paggamit ay na-configure sa pamamagitan ng Mg
 
 Bilang default, ang kasaysayan ng paggamit ay pinapanatili para sa** 90 araw** .
 
-Ang mga snapshot ng quota ng provider ay hiwalay na winalis, na may built-in na cutoff na 90 araw. Pinapalitan ito ng naka-save na halaga:** Quota Snapshots (mga araw)** sa Mga Setting ng Database ay tumatanggap ng 1 hanggang 365, at `retention.quotaSnapshots` sa API ay tumatanggap ng 1 hanggang 3650. Ang anumang pag-save sa pahina ng dashboard na iyon ay nag-iimbak din ng halaga na ipinapakita sa field.
+Ang mga snapshot ng quota ng provider ay hiwalay na winalis, na may built-in na cutoff na 90 araw. Pinapalitan ito ng naka-save na halaga:** Quota Snapshots (mga araw)** sa Mga Setting ng Database ay tumatanggap ng 1 hanggang 365, at `retention.quotaSnapshots` sa API ay tumatanggap ng 1 hanggang 3650. Ang pag-save ng Mga Setting ng Database sa dashboard ay nag-iimbak din ng value na ipinapakita sa field na iyon.
 
 ### Paglilinis
 
@@ -474,7 +474,7 @@ GET /api/usage/analytics?groupBy=apiKey
 
 ### "Nawawala ang mga rekord"
 
-- Suriin ang mga setting ng pagpapanatili DB sa ilalim ng Dashboard → Database → Cleanup — lumang mga tala ay tinatanggal ng panaka-nakang gawain sa paglilinis (`src/lib/db/cleanup.ts`)
+- Suriin ang mga setting ng pagpapanatili DB sa ilalim ng Dashboard → Database → Cleanup — lumang mga tala ay tinanggal ng pana-panahong gawain sa paglilinis (`src/lib/db/cleanup.ts`)
 - Suriin kung may mga error sa `src/lib/db/usage*.ts` — DB write failures ay naka-log ngunit hindi lumalabas
 - I-verify na aktwal na naabot ng kahilingan ang `chatCore` — check combo routing
 

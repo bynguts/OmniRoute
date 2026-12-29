@@ -55,7 +55,7 @@ Ny fane for å trekke ut innhold fra en URL via `POST /v1/web/fetch` (opprettet 
 - Send inn → fetch → render `ScrapeResult.tsx`.
 - `ScrapeResult` gjengir markdown forhåndsvisning + raw veksle.
 - Cap: if respons body >** 256 KB** , UI viser `(truncated, view raw)` og åpner rå i en Monaco-modal (D21).
-- Metadatapanel: leverandør (firecrawl/jina-reader/tavily-search/tinyfish/nimble-search/anysearch-search/parallel-search/keenable-search), ventetid, kostnad, svarstørrelse, antall koblinger.
+- Metadatapanel: leverandør (en av `WEB_FETCH_PROVIDERS` i `open-sse/config/webFetchProviders.ts`), ventetid, kostnad, svarstørrelse, antall koblinger.
 - Bruker `useScrapeFetch.ts` krok.
 
 ### Sammenlign Tab
@@ -106,7 +106,7 @@ Kjører samme query/URL over opp til** 4 tilbydere parallelt** (D22):
 
 De**DeepSeek søk** kort hører under** Søkeleverandører** på `/dashboard/providers`, med både søke- og hentefunksjoner. Den bruker de frittstående DeepSeek verktøyene APIs, uavhengig av DeepSeek -chatmodellen. Legg til en DeepSeek API nøkkel til `deepseek-search`, eller la søke- og henterutene gjenbruke en aktiv `deepseek` chatforbindelse. API-nøkkeltilkoblingsrestriksjoner gjelder fortsatt for denne reserven.
 
-`POST /v1/search` bruker bare DeepSeek -søk når forespørselen gir det navn. En forespørsel uten `provider` fortsetter å velge blant de andre søkeleverandørene, selv når en DeepSeek tilkobling er aktiv.
+`POST /v1/search` bruker bare DeepSeek Search når forespørselen gir det navn. En forespørsel uten `provider` fortsetter å velge blant de andre søkeleverandørene, selv når en DeepSeek tilkobling er aktiv.
 
 Bruk `provider: "deepseek-search"` med `POST /v1/search` eller `POST /v1/web/fetch` (også tilgjengelig gjennom de eksisterende MCP nettverktøyene). Søk godtar i tillegg forespørselen alias `deepseek`. Søk støtter nettresultater, 1–50 resultater og søk på 1–128 Unicode-tegn inkludert filtre. `domain_filter`, `language` og day/week/month/year `time_range` kartlegger operatører. Eksisterende spørringsoperatører er bevart. `provider_options` støtter `need_content`, `ori_question` og IP-basert `localization`; `content_options.full_page` aktiverer også `need_content`.
 
@@ -118,7 +118,7 @@ Hver vellykket ikke-tomme oppstrømsforespørsel koster** $0,00075** , uavhengig
 
 `ProviderCatalog.tsx` viser hele leverandørlisten fra `GET /api/search/providers` (utvidet i F4 til å inkludere henteleverandører):
 
-| `kind` | `"search"` (24 leverandører) eller `"fetch"` (firecrawl, jina-reader, tavily-search, tinyfish, nimble-search, anysearch-search, parallel-search, keenable-search) |
+| `kind` | `"search"` (`SEARCH_PROVIDERS` i `open-sse/config/searchRegistry.ts`) eller `"fetch"` (`WEB_FETCH_PROVIDERS` i `open-sse/config/webFetchProviders.ts`) |
 
 Status er** utledet på forespørselstidspunktet** ved å sjekke om legitimasjon eksisterer og om alle nøklene for øyeblikket er i nedkjøling.
 
@@ -142,7 +142,7 @@ Bare én backend-endring var nødvendig for denne funksjonen:
 
 `src/app/api/search/providers/route.ts` ble utvidet til:
 
-- Inkluder hver henteleverandør (`firecrawl`, `jina-reader`, `tavily-search`, `tinyfish`, `nimble-search`, `anysearch-search`, `parallel-search`, `keenable-search`) i matrisen.
+- Inkluder hver henteleverandør (`WEB_FETCH_PROVIDERS` i `open-sse/config/webFetchProviders.ts`) i matrisen.
 - Legg til `kind: "search" | "fetch"` til hvert element.
 - Legg til `status: "configured" | "missing" | "rate_limited"` avledet fra live legitimasjonsstatus.
 - Oppretthold bakoverkompatibilitet — eksisterende felt (`id`, `name`, etc.) uendret.

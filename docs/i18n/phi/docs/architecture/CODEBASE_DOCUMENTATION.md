@@ -318,9 +318,9 @@ Domain modules (each owns one or more tables): `apiKeys.ts`, `backup.ts`, `batch
 
 `migrations/` ay mayroong 281 na bersyong `.sql` na file (idempotent, transactional) at isinasagawa ng `migrationRunner.ts` sa boot.
 
-Mga talahanayan na ginawa sa mga paglilipat (123 kabuuan):
+Ang ilan sa mga talahanayan na nilikha ng mga paglilipat:
 
-`a`, `account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases`, `eval_runs`, `eval_suites`, `key_value` `files`, `hourly_usage_summary`, `mcp_tool_audit`, `memories`, `model_combo_mappings`, `provider_connections`, `provider_key_limits`, `provider_nodes`, `proxy_assignments`, `proxy_logs`, `proxy_registry`, `quota_snapshots`, `reasoning_cache`, `registered_keys`, `routing_decisions`, `semantic_cache`, `session_account_affinity`, `skill_executions`, `skills`, `sync_tokens`, `tier_assignments`, `tier_config`, `upstream_proxy_config`, `usage_history`, `version_manager`(kasama `request_detail_logs` `webhooks` virtual FTS5 talahanayan para sa paghahanap ng memorya).
+`account_key_limits`, `api_keys`, `batches`, `call_logs`, `combo_adaptation_state`, `combos`, `command_code_auth_sessions`, `compression_analytics`, `compression_cache_stats`, `compression_combo_assignments`, `compression_combos`, `context_handoffs`, `daily_usage_summary`, `db_meta`, `domain_budgets`, `domain_circuit_breakers`, `domain_cost_history`, `domain_fallback_chains`, `domain_lockout_state`, `eval_cases`, `eval_runs`, `eval_suites`, `files`, `mcp_tool_audit` `hourly_usage_summary`, `key_value`, `memories`, `model_combo_mappings`, `provider_connections`, `provider_key_limits`, `provider_nodes` `webhooks` `proxy_assignments`, `proxy_logs`, `proxy_registry`, `quota_snapshots`, `reasoning_cache`, `registered_keys`, `request_detail_logs`, `semantic_cache`, `session_account_affinity`, `skill_executions`, `skills`, `sync_tokens`, `tier_assignments`, `tier_config`, `upstream_proxy_config`, `usage_history`, `version_manager`(kasama ang FTS5 virtual na talahanayan para sa paghahanap `routing_decisions` memorya).
 
 ### 3.3 `src/domain/` — Domain layer
 
@@ -532,28 +532,28 @@ Dalawang binary ang inilalantad sa `package.json` → `bin`:
 
 ## 7. `tests/`
 
-| Direktoryo                                           | Uri                                                                                                                |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `tests/unit/`                                        | Mga unit test gamit ang native test runner ng Node (1821 file, kasama ang mga subdir na `api/`, `auth/`, `authz/`) |
-| `tests/integration/`                                 | Mga test sa iba’t ibang module + estado ng DB                                                                      |
-| `tests/e2e/`                                         | Mga Playwright UI test                                                                                             |
-| `tests/e2e/protocol-clients.test.ts`                 | MCP/A2A protocol e2e                                                                                               |
-| `tests/translator/`                                  | Mga test na partikular sa translator                                                                               |
-| `tests/security/`                                    | Mga regression sa seguridad                                                                                        |
-| `tests/load/`                                        | Mga load / stress test                                                                                             |
-| `tests/golden-set/`                                  | Mga reperensiyang output para sa mga regression ng translator                                                      |
-| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | Suporta                                                                                                            |
+| Direktoryo                                           | Uri                                                                                                               |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `tests/unit/`                                        | Mga unit test sa pamamagitan ng Node native test runner (1821 file, kasama ang `api/`, `auth/`, `authz/` subdirs) |
+| `tests/integration/`                                 | Cross-module + DB-state na mga pagsubok                                                                           |
+| `tests/e2e/`                                         | Playwright UI na pagsubok                                                                                         |
+| `tests/e2e/protocol-clients.test.ts`                 | MCP/A2A protocol e2e                                                                                              |
+| `tests/translator/`                                  | Mga pagsusulit na tukoy sa tagasalin                                                                              |
+| `tests/security/`                                    | Mga regression ng seguridad                                                                                       |
+| `tests/load/`                                        | Mga pagsubok sa pag-load / stress                                                                                 |
+| `tests/golden-set/`                                  | Mga output ng sanggunian para sa mga regression ng tagasalin                                                      |
+| `tests/helpers/`, `tests/fixtures/`, `tests/manual/` | Suporta                                                                                                           |
 
-Mga karaniwang command:
+Mga karaniwang utos:
 
-| Command                                                  | Kung ano ang pinapatakbo nito                                               |
-| -------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `npm run test:unit`                                      | Lahat ng `tests/unit/*.test.ts` gamit ang Node test runner (concurrency 10) |
-| `npm run test:vitest`                                    | Vitest suite (MCP, autoCombo, cache)                                        |
-| `npm run test:e2e`                                       | Playwright UI suite                                                         |
-| `npm run test:protocols:e2e`                             | MCP + A2A protocol e2e                                                      |
-| `npm run test:coverage`                                  | Coverage gate (≥60% ng mga line/statement/function/branch)                  |
-| `node --import tsx/esm --test tests/unit/<file>.test.ts` | Pagpapatakbo ng isang file                                                  |
+| Utos                                                                                                                                          | Kung ano ang tinatakbo nito                                                         |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `npm run test:unit`                                                                                                                           | Lahat ng `tests/unit/*.test.ts` sa pamamagitan ng Node test runner (concurrency 10) |
+| `npm run test:vitest`                                                                                                                         | Vitest suite (MCP, autoCombo, cache)                                                |
+| `npm run test:e2e`                                                                                                                            | Playwright UI suite                                                                 |
+| `npm run test:protocols:e2e`                                                                                                                  | MCP + A2A protocol e2e                                                              |
+| `npm run test:coverage`                                                                                                                       | Coverage gate (≥ 60% lines/statements/functions/branches)                           |
+| `node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<file>.test.ts` | Single file run                                                                     |
 
 ---
 

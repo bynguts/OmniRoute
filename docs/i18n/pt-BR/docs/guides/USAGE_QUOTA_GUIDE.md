@@ -169,17 +169,17 @@ O módulo `usageAnalytics.ts` calcula widgets do painel a partir de dados brutos
 
 Para qualquer intervalo de datas, a camada analítica calcula:
 
-| Widget                          | Descrição                                                                 |
-| ------------------------------- | ------------------------------------------------------------------------- |
-| **Cartões de resumo**           | Total de solicitações, custo total, total de tokens, taxa de sucesso      |
-| **Gráfico de tendência diária** | Custo de tokens + por dia, empilhados por modelo                          |
-| **Mapa de calor de atividades** | Grade de hora do dia × dia da semana, contagem de solicitações = em cores |
-| **Detalhamento do modelo**      | Gráfico de pizza de custo por modelo                                      |
-| **Análise do provedor**         | Gráfico de barras de solicitações por provedor                            |
-| **Principais teclas API**       | Tabela das 10 principais chaves por custo                                 |
-| **Análise de erros**            | Taxa de erro ao longo do tempo, principais classes de erro                |
+| Widget                          | Descrição                                                                  |
+| ------------------------------- | -------------------------------------------------------------------------- |
+| **Cartões de resumo**           | Total de solicitações, custo total, total de tokens, taxa de sucesso       |
+| **Gráfico de tendência diária** | Custo de tokens + por dia, empilhados por modelo                           |
+| **Mapa de calor de atividades** | Grade de horas do dia × dia da semana, contagem de solicitações = em cores |
+| **Detalhamento do modelo**      | Gráfico de pizza de custo por modelo                                       |
+| **Análise do provedor**         | Gráfico de barras de solicitações por provedor                             |
+| **Principais teclas API**       | Tabela das 10 principais chaves por custo                                  |
+| **Análise de erros**            | Taxa de erro ao longo do tempo, principais classes de erro                 |
 
-### Acesso Programático
+### Acesso programático
 
 ````ts
 import { computeAnalytics } from "@/lib/usageAnalytics";
@@ -382,7 +382,7 @@ A retenção do histórico de uso é configurada por meio das Configurações do
 
 Por padrão, o histórico de uso é retido para** 90 dias** .
 
-Os instantâneos de cota do provedor são varridos separadamente, com um limite integrado de 90 dias. Um valor salvo o substitui:** Instantâneos de cota (dias)** nas Configurações do banco de dados aceita de 1 a 365 e `retention.quotaSnapshots` no API aceita de 1 a 3650. Qualquer salvamento nessa página do painel também armazena o valor mostrado no campo.
+Os instantâneos de cota do provedor são varridos separadamente, com um limite integrado de 90 dias. Um valor salvo o substitui:** Instantâneos de cota (dias)** nas Configurações do Banco de Dados aceita de 1 a 365 e `retention.quotaSnapshots` no API aceita de 1 a 3650. Salvar as Configurações do Banco de Dados no painel também armazena o valor mostrado nesse campo.
 
 ### Limpar
 
@@ -396,8 +396,8 @@ Registros antigos são limpos por `src/lib/db/cleanup.ts`:
 
 | Taxa de solicitação | Armazenamento de 30 dias | Armazenamento de 90 dias |
 | ------------------- | ------------------------ | ------------------------ |
-| 100 req/day         | ~ 3MB                    | ~ 9 MB                   |
-| 1,000 req/day       | ~ 30 MB                  | ~ 90MB                   |
+| 100 req/day         | ~ 3MB                    | ~ 9MB                    |
+| 1,000 req/day       | ~ 30MB                   | ~ 90MB                   |
 | 10,000 req/day      | 300 MB ~                 | ~ 900 MB                 |
 | 100,000 req/day     | ~ 3GB                    | ~ 9GB                    |
 

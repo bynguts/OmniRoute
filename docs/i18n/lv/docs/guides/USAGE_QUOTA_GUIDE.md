@@ -277,7 +277,7 @@ curl -X PUT http://localhost:20128/api/providers/<connection-id> \
 
 ## OpenAdapter plāna kvota
 
-OpenAdapter savienojumi parāda viņu plāna kvotu** Lietošanas → nodrošinātāja ierobežojumi** , lasīt no `https://api.openadapter.in/v1/usage` ar to pašu API taustiņu kā tērzēšana (`open-sse/services/usage/openadapter.ts`). OpenAdapter ziņo par procentiem, nevis pieprasījumu skaitu, četriem logiem: 5 stundu, dienas, nedēļas un mēneša. Ikdienas logs tiek rādīts tikai un nekad netiek ņemts vērā no maršrutēšanas. Savienojums ar pielāgotu bāzi URL citā resursdatorā nerāda kvotu, jo tā atslēga nekad netiek nosūtīta uz OpenAdapter.
+OpenAdapter savienojumi parāda viņu plāna kvotu** Lietošanas → nodrošinātāja ierobežojumi** , lasīt no `https://api.openadapter.in/v1/usage` ar to pašu API taustiņu kā tērzēšana (`open-sse/services/usage/openadapter.ts`). OpenAdapter ziņo par procentiem, nevis pieprasījumu skaitu, četriem logiem: 5 stundu, dienas, nedēļas un mēneša. Dienas logs ir tikai displejs, un tas nekad netiek ņemts vērā no maršrutēšanas. Savienojums ar pielāgotu bāzi URL citā resursdatorā nerāda kvotu, jo tā atslēga nekad netiek nosūtīta uz OpenAdapter.
 
 ---
 
@@ -383,7 +383,7 @@ Lietošanas vēstures saglabāšana tiek konfigurēta, izmantojot datu bāzes ie
 
 Pēc noklusējuma lietošanas vēsture tiek saglabāta** 90 dienas** .
 
-Pakalpojumu sniedzēja kvotu momentuzņēmumi tiek tīrīti atsevišķi ar iebūvētu 90 dienu ierobežojumu. Saglabātā vērtība to aizstāj:** Kvotas momentuzņēmumi (dienas)** Datu bāzes iestatījumos akceptē vērtību no 1 līdz 365, un `retention.quotaSnapshots` API akceptē no 1 līdz 3650. Jebkurš saglabājums šajā informācijas paneļa lapā saglabā arī laukā parādīto vērtību.
+Pakalpojumu sniedzēja kvotu momentuzņēmumi tiek tīrīti atsevišķi ar iebūvētu 90 dienu ierobežojumu. Saglabātā vērtība to aizstāj:** Kvotas momentuzņēmumi (dienas)** Datu bāzes iestatījumos akceptē vērtību no 1 līdz 365, un `retention.quotaSnapshots` API akceptē no 1 līdz 3650. Saglabājot datu bāzes iestatījumus informācijas panelī, tiek saglabāta arī šajā laukā parādītā vērtība.
 
 ### Tīrīšana
 
@@ -397,7 +397,7 @@ Vecos ierakstus iztīra `src/lib/db/cleanup.ts`:
 
 | Pieprasījuma likme | 30 dienu uzglabāšana | 90 dienu uzglabāšana |
 | ------------------ | -------------------- | -------------------- |
-| 100 req/day        | ~ 3MB                | ~ 9MB                |
+| 100 req/day        | ~ 3MB                | ~ 9 MB               |
 | 1,000 req/day      | ~ 30 MB              | ~ 90 MB              |
 | 10,000 req/day     | ~ 300 MB             | ~ 900 MB             |
 | 100,000 req/day    | ~ 3GB                | ~ 9GB                |

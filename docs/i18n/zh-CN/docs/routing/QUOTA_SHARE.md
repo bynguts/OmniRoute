@@ -393,7 +393,7 @@ resolveComboTargets / handleSingleModel
 
 `<time>`是UTC中的ISO 8601 瞬间。然后拒绝携带`Retry-After`：直到那一刻的整秒，加上一。等待那么长时间的客户端最多会在该时刻后一秒重试。当未知时刻时，拒绝既不携带句子也不携带标题。绝对的上限拒绝不会带来任何影响。公共代码仍然是`quota_share_blocked`。
 
-共享拒绝不会影响共享连接。它没有设置冷却时间，没有模型锁定，也没有提供者断路器故障，并且池中的其他密钥将继续得到服务。当组合的每个目标都拒绝其共享的密钥时，组合将立即回答 429。它的答案带有`Retry-After`提示。嵌入路径以相同的句子结束其拒绝，并且不发送`Retry-After`。
+共享拒绝不会影响共享连接。它没有设置冷却时间，没有模型锁定，也没有提供者断路器故障，并且池中的其他密钥将继续得到服务。当组合的每个目标都拒绝其共享的密钥时，组合将立即回答 429。它的答案带有`Retry-After`提示。如果之前没有调用任何提供者，则拒绝不会被计入`maxGlobalAttempts` 。然后，组合会跳过固定到同一连接的其他目标以完成请求的其余部分，但有两个例外：模型上限仅拒绝一个模型，并且仍会询问具有`fallbackOnlyOnQuotaExhaustion`目标，因为它自己的拒绝可以停止组合。嵌入路径以相同的句子结束其拒绝，并且不发送`Retry-After`。
 
 ### POST hook（记录消费）
 
@@ -406,7 +406,7 @@ executor returns success
       → fail-open: errors logged as pino.warn, never propagated to client
 ```
 
-**漂移音符**：如果`consume`后响应失败，则滚动计数器计数不足。来自提供者（例如`anthropic-ratelimit-unified-5h-utilization`）的饱和信号纠正下一个请求的全局估计。
+**漂移音符**：如果`consume`后响应失败，则滚动计数器计数不足。来自提供者（例如`anthropic-ratelimit-unified-5h-utilization`）的饱和信号会纠正下一个请求的全局估计。
 
 ### 组合软惩罚 (`open-sse/services/combo.ts`)
 
@@ -428,17 +428,16 @@ if (candidate.quotaSoftPenalty) {
 
 组件（全部在`src/app/(dashboard)/dashboard/costs/quota-share/`中）：
 
-| 成分                   | 目的                                                 |
-| ---------------------- | ---------------------------------------------------- |
-| `QuotaConceptCard`     | 向新用户解释配额共享的介绍卡                         |
-| `CreatePoolModal`      | 创建一个新的配额池（连接+名称+初始分配）             |
-| `PoolCard`             | 每个池的摘要：名称、连接、分配计数                   |
-| `DimensionBar`         | 每维堆叠条：每个键所占+全局使用量                    |
-| `AllocationTable`      | 包含已消耗、公平份额、 deficit/surplus、借用标志的表 |
-| `BurnRateChart`        | EMA燃烧率折线图（通过`dynamic()`进行惰性 Recharts）  |
-| `EditAllocationsModal` | 编辑池的分配权重、上限和策略                         |
-| `BorrowModeField`      | 向导中的借用模式选择器（`saturation`或`consent`）    |
-| `LendingBadge`         | 借出密钥上的只读徽章，仅在`consent`池中              |
+| 成分               | 目的                                                 |
+| ------------------ | ---------------------------------------------------- |
+| `QuotaConceptCard` | 向新用户解释配额共享的介绍卡                         |
+| `PoolWizard`       | 创建或编辑池：帐户、计划限制、密钥和分配             |
+| `PoolCard`         | 每个池的摘要：名称、连接、分配计数                   |
+| `DimensionBar`     | 每维堆叠条：每个键所占+全局使用量                    |
+| `AllocationTable`  | 包含已消耗、公平份额、 deficit/surplus、借用标志的表 |
+| `BurnRateChart`    | EMA燃烧率折线图（通过`dynamic()`进行惰性 Recharts）  |
+| `BorrowModeField`  | 向导中的借用模式选择器（`saturation`或`consent`）    |
+| `LendingBadge`     | 仅在`consent`池中借出的密钥上的只读徽章              |
 
 贷款徽章显示百分比以及设置后的UTC中的截止日期以及指定的区域。它在使用快照时判断截止时间。已过期或无法读取的截止日期显示为`lending expired`。
 
@@ -448,13 +447,13 @@ if (candidate.quotaSoftPenalty) {
 - `usePoolUsage` —按需获取`GET /api/quota/pools/[id]/usage` 。
 - `useLocalStoragePoolMigration` —在挂载时运行一次以迁移旧的LS数据。
 
-池向导的关键步骤有一个`Show usage by member to key holders`框。它设置池的`memberBreakdown`选项（请参阅[成员使用](#member-usage)）。在其下方，向导警告知道使用哪个键的人可以将条与该键匹配。勾选该框后，当该步骤列出的键少于 3 个或多于 20 个时，它会这样显示，因为条形图将保持隐藏状态。它对步骤中的键进行计数，但无法判断哪些键可以发出请求。
+池向导的关键步骤有一个`Show usage by member to key holders`框。它设置池的`memberBreakdown`选项（请参阅[成员使用](#member-usage)）。在其下方，向导警告知道使用哪个键的人可以将条形与该键匹配。勾选该框后，当该步骤列出的键少于 3 个或多于 20 个时，它会这样显示，因为条形图将保持隐藏状态。它对步骤中的键进行计数，但无法判断哪些键可以发出请求。
 
-### `/dashboard/costs/quota-share/plans` —提供者计划配置
+### 提供者计划配置
 
-- `ProviderPlanConfigClient.tsx`：用于选择提供者、查看已解析计划（从目录自动或手动覆盖）以及编辑维度的下拉列表。
+- 池向导的第二步是编辑池第一个连接的计划尺寸。
 - 更改写入`PUT /api/quota/plans/[connectionId]`。
-- 删除将恢复为目录或空计划。
+- 同一路径上的`DELETE`恢复到目录或空计划。
 
 ---
 

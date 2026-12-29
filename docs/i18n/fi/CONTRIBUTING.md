@@ -166,7 +166,7 @@ Kohdealueet (v3.8): `db`, `sse`, `oauth`, `dashboard`, `api`, `cli`, `docker`, `
 npm run test:all
 
 # Single test file (Node.js native test runner — most tests use this)
-node --import tsx/esm --test tests/unit/your-file.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/your-file.test.ts
 
 # Only the unit tests impacted by your change (same TIA selector as the CI gate, #8084)
 npm run test:scoped            # changes in the last commit (or the working tree)
@@ -224,7 +224,7 @@ Kattavuushuomautukset:
 
 Ennen kuin avaat PR, käytä [Contribution Golden Path -polkua](docs/ops/CONTRIBUTION_GOLDEN_PATH.md) tarkennetun silmukan suorittamiseen muuttamasi suhteen. Täysi yksikköpaketti (jaettu CI ssä, katso [`docs/architecture/QUALITY_GATES.md`](docs/architecture/QUALITY_GATES.md) ), Vitest, peittolattia ja räikkä (katso yllä "Kattavuushuomautukset") ja tuotantoversio ovat CI vastuulla. — niiden suorittaminen paikallisesti ei lisää signaalia, jota PR -tarkistukset eivät jo anna, ja pienemmissä koneissa se voi kyllästää #8084:
 
-- Suorita muutoksesi kattavat testitiedostot: `node --import tsx/esm --test tests/unit/<file>.test.ts`
+- Suorita muutoksesi kattavat testitiedostot: `node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<file>.test.ts`
 - Juokse `npm run lint`
 - Sisällytä tai päivitä automaattiset testit samaan PR aina, kun tuotantokoodi muuttuu
 - Aseta `node:test` tiedostoissa jokainen huipputason `await` (kuten `await import(...)`) ennen ensimmäistä `test()` / `describe()`: `--test-force-exit` alla sen jälkeen rekisteröidyt testit eivät voi koskaan toimia äänettömästi (#18045; pakottaa `npm run check:test-tla-order`)
@@ -236,7 +236,7 @@ Tämänhetkinen testitila:** 122 yksikkötestitiedostoa** päällyste:
 - Palveluntarjoajan kääntäjät ja muotomuunnos
 - Nopeuden rajoitus, katkaisija ja joustavuus
 - Semanttinen välimuisti, idempotenssi, edistymisen seuranta
-- Tietokantatoiminnot ja skeema (21 DB moduulia)
+- Tietokantatoiminnot ja skeema
 - OAuth -virtaukset ja todennus
 - API -päätepisteen vahvistus (Zod v4)
 - MCP -palvelintyökalut ja laajuuden valvonta
@@ -292,7 +292,7 @@ src/                        # TypeScript (.ts / .tsx)
 │   ├── a2a/                # Agent-to-Agent v0.3 protocol server
 │   ├── acp/                # Agent Communication Protocol registry
 │   ├── compliance/         # Compliance policy engine
-│   ├── db/                 # SQLite domain modules + 130 migrations
+│   ├── db/                 # SQLite domain modules + migrations
 │   ├── memory/             # Persistent conversational memory
 │   ├── oauth/              # OAuth providers, services, and utilities
 │   ├── skills/             # Extensible skill framework
@@ -310,7 +310,7 @@ src/                        # TypeScript (.ts / .tsx)
 open-sse/                   # @omniroute/open-sse workspace
 ├── executors/              # 150 executor modules (executor classes + per-provider helpers)
 ├── handlers/               # 11 request handlers (chat, responses, embeddings, images, etc.)
-├── mcp-server/             # MCP server (110 unique tools, 3 transports, 33 scopes)
+├── mcp-server/             # MCP server (3 transports)
 ├── services/               # 178 top-level services (combo, autoCombo, rateLimitManager, etc.)
 ├── translator/             # Format translators (OpenAI ↔ Claude ↔ Gemini ↔ Responses ↔ Ollama)
 ├── transformer/            # Responses API transformer
@@ -397,12 +397,12 @@ Kirjoita hakemistoon `tests/unit/` yksikkötestit, jotka kattavat vähintään s
 
    Lisää JSON `evidence` -taulukkoon `config/quality/free-catalog-evidence.json` ssä ja korvaa kaikki kyseisen rivin merkinnät. Täytä jokainen `TODO` pyydettäessä lähteen ote, yhteenveto, rajoitukset ja nimesi tai GitHub kahva. Poista rivin vanha avain `debt` :stä, jos sellainen on. Poista vanhentuneet tietueet mallista IDs, jotka on poistettu, nimetty uudelleen tai merkitty `discontinued`.
 
-4. Päivitä samassa PR ssa palveluntarjoajan anturi `scripts/quality/catalog-drift/manifest.json`:ssä. Päivitä odotettu lause tai JSON -väite, `excerpt.sha256_16` ja `backs` tarvittaessa. Lisää anturi, jos palveluntarjoajalla ei ole sellaista. Käytä julkista GET sivulle tai API palveluntarjoajan omalla verkkotunnuksella. Jos tämän päivän lähde on ristiriidassa luettelon kanssa ja korjauksen on odotettava, älä muuta `backs` piilottaaksesi sen. Sano se numerossa ja PR -kuvauksessa. Jos anturi havaitsee edelleen saman muutoksen ongelman sulkemisen jälkeen, ilmaisin huomauttaa, että anturi näkee edelleen vanhan perusviivan.
+4. Päivitä samassa PR ssa palveluntarjoajan anturi `scripts/quality/catalog-drift/manifest.json`:ssä. Päivitä odotettu lause tai JSON -väite, `excerpt.sha256_16` ja `backs` tarvittaessa. Lisää anturi, jos palveluntarjoajalla ei ole sellaista. Käytä julkista GET sivulle tai API palveluntarjoajan omalla verkkotunnuksella. Jos tämän päivän lähde on ristiriidassa luettelon kanssa ja korjauksen on odotettava, älä muuta `backs` piilottaaksesi sen. Sano se numerossa ja PR -kuvauksessa. Jos anturi havaitsee edelleen saman muutoksen, kun ongelma on suljettu loppuun, ilmaisin huomauttaa, että anturi näkee edelleen vanhan perusviivan.
 5. Suorita molemmat tarkastukset.
 
    ```bash
    npm run check:free-catalog-evidence
-   node --import tsx/esm --test tests/unit/catalog-drift-live-manifest.test.ts
+   node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/catalog-drift-live-manifest.test.ts
    ```
 
 6. Avaa PR ja lisää `Closes #<issue>` sen kuvaukseen.

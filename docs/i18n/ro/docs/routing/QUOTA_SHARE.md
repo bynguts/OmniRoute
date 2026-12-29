@@ -393,7 +393,7 @@ resolveComboTargets / handleSingleModel
   → executor.execute()
 ```
 
-**Nu se deschide** : dacă `enforceQuotaShare` aruncă, cererea este permisă printr-un jurnal `pino.warn`. Acest lucru împiedică o eroare a motorului de cote să blocheze tot traficul.
+**Eșec-deschidere** : dacă `enforceQuotaShare` aruncă, cererea este permisă printr-un jurnal `pino.warn`. Acest lucru împiedică o eroare a motorului de cote să blocheze tot traficul.
 
 **Când capacitatea revine.** Un refuz la cota cheii sau la plafonul piscinei se termină cu una dintre cele două propoziții, în ambele moduri de împrumut:
 
@@ -402,7 +402,7 @@ resolveComboTargets / handleSingleModel
 
 `<time>` este un instant ISO 8601 în UTC. Refuzul poartă atunci `Retry-After`: secundele întregi până în acel moment, plus unu. Un client care așteaptă atât de mult reîncercă cel mult o secundă după instant. Când momentul nu este cunoscut, refuzul nu poartă nici sentința, nici antetul. Un refuz absolut al plafonului nu implică niciunul. Codul public rămâne `quota_share_blocked`.
 
-Un refuz de partajare nu atinge conexiunea partajată. Nu stabilește nicio perioadă de răcire, nicio blocare a modelului și nicio eroare a întreruptorului furnizorului, iar celelalte chei ale piscinei continuă să fie servite. Când fiecare țintă a unui combo refuză cheia pentru partea sa, combo-ul răspunde 429 fără să aștepte. Răspunsul său poartă indiciu ca `Retry-After`. Calea de încorporare își încheie refuzul cu aceeași propoziție și nu trimite `Retry-After`.
+Un refuz de partajare nu atinge conexiunea partajată. Nu stabilește nicio perioadă de răcire, nicio blocare a modelului și nicio eroare a întreruptorului furnizorului, iar celelalte chei ale piscinei continuă să fie servite. Când fiecare țintă a unui combo refuză cheia pentru partea sa, combo-ul răspunde 429 fără să aștepte. Răspunsul său poartă indiciu ca `Retry-After`. Un refuz nu este luat în considerare în `maxGlobalAttempts` atunci când niciun furnizor nu a fost apelat înainte de acesta. Combo-ul omite apoi celelalte ținte fixate la aceeași conexiune pentru restul solicitării, cu două excepții: un model cap refuză doar un model, iar o țintă cu `fallbackOnlyOnQuotaExhaustion` este încă solicitată, deoarece propriul refuz poate opri combo-ul. Calea de încorporare își încheie refuzul cu aceeași propoziție și nu trimite niciun `Retry-After`.
 
 ### cârlig POST (consum record)
 
@@ -415,7 +415,7 @@ executor returns success
       → fail-open: errors logged as pino.warn, never propagated to client
 ```
 
-**Notă de deriva** : dacă `consume` eșuează după răspuns, contorul rulant este sub numărătoare. Semnalul de saturație de la furnizor (ex. `anthropic-ratelimit-unified-5h-utilization`) corectează estimarea globală la următoarea solicitare.
+**Notă de deriva** : dacă `consume` eșuează după răspuns, contorul rulant este sub numărătoare. Semnalul de saturație de la furnizor (ex. `anthropic-ratelimit-unified-5h-utilization`) corectează estimarea globală la următoarea cerere.
 
 ### Combo penalizare moale (`open-sse/services/combo.ts`)
 
@@ -437,17 +437,16 @@ Penalizarea se aplică după toți ceilalți factori de scor. Reduce probabilita
 
 Componente (toate în `src/app/(dashboard)/dashboard/costs/quota-share/`):
 
-| Componentă             | Scop                                                                                 |
-| ---------------------- | ------------------------------------------------------------------------------------ |
-| `QuotaConceptCard`     | Card introductiv care explică distribuirea cotelor pentru noii utilizatori           |
-| `CreatePoolModal`      | Creați un nou grup de cote (conexiune + name + initial allocations)                  |
-| `PoolCard`             | Rezumat per grup: nume, conexiune, număr de alocare                                  |
-| `DimensionBar`         | Bară stivuită per dimensiune: cota fiecărei chei + utilizată la nivel global         |
-| `AllocationTable`      | Tabel cu consumat, cotă echitabilă, deficit/surplus, steag de împrumut               |
-| `BurnRateChart`        | diagramă cu linii cu rata de ardere EMA (Recharts leneși prin `dynamic()`)           |
-| `EditAllocationsModal` | Editați ponderile, limitele și politicile de alocare pentru un grup                  |
-| `BorrowModeField`      | Selectorul modului de împrumut (`saturation` sau `consent`) în expert                |
-| `LendingBadge`         | Insigna numai pentru citire pe o cheie care se împrumută, numai în piscine `consent` |
+| Componentă         | Scop                                                                                 |
+| ------------------ | ------------------------------------------------------------------------------------ |
+| `QuotaConceptCard` | Card introductiv care explică distribuirea cotelor pentru noii utilizatori           |
+| `PoolWizard`       | Creați sau editați un pool: cont, limite de plan, chei și alocări                    |
+| `PoolCard`         | Rezumat per grup: nume, conexiune, număr de alocare                                  |
+| `DimensionBar`     | Bară stivuită per dimensiune: cota fiecărei chei + utilizată la nivel global         |
+| `AllocationTable`  | Tabel cu consumat, cotă echitabilă, deficit/surplus, steag de împrumut               |
+| `BurnRateChart`    | diagramă cu linii cu rata de ardere EMA (Recharts leneși prin `dynamic()`)           |
+| `BorrowModeField`  | Selectorul modului de împrumut (`saturation` sau `consent`) în expert                |
+| `LendingBadge`     | Insigna numai pentru citire pe o cheie care se împrumută, numai în piscine `consent` |
 
 Insigna de împrumut arată procentul și, atunci când este stabilit, termenul limită în UTC cu zona numită. Ea judecă termenul limită la momentul instantaneului de utilizare. Un termen expirat sau care nu poate fi citit este afișat ca `lending expired`.
 
@@ -457,13 +456,13 @@ Pagina agăță:
 - `usePoolUsage` — preia `GET /api/quota/pools/[id]/usage` la cerere.
 - `useLocalStoragePoolMigration` — rulează o dată la montare pentru a migra datele LS vechi.
 
-Pasul de chei al vrăjitorului piscinei are o cutie `Show usage by member to key holders`. Setează opțiunea `memberBreakdown` a pool-ului (consultați [Utilizarea membrilor](#member-usage) ). Sub ea, vrăjitorul avertizează că cineva care știe ce cheie a folosit poate potrivi o bară cu acea cheie. Cu caseta bifată, se spune așa atunci când pasul listează mai puțin de trei sau mai mult de 20 de taste, deoarece barele rămân apoi ascunse. Numărează cheile în pas și nu poate spune care dintre ele poate face cereri.
+Pasul de chei al vrăjitorului piscinei are o cutie `Show usage by member to key holders`. Setează opțiunea `memberBreakdown` a pool-ului (consultați [Utilizarea membrilor](#member-usage) ). Sub ea, vrăjitorul avertizează că cineva care știe ce cheie a folosit poate potrivi o bară cu acea cheie. Cu caseta bifată, aceasta spune atunci când pasul listează mai puțin de trei sau mai mult de 20 de taste, deoarece barele rămân apoi ascunse. Numărează cheile în pas și nu poate spune care dintre ele poate face cereri.
 
-### `/dashboard/costs/quota-share/plans` — Configurare plan furnizor
+### Configurarea planului furnizorului
 
-- `ProviderPlanConfigClient.tsx`: meniu derulant pentru a selecta un furnizor, pentru a vizualiza planul rezolvat (auto din catalog sau anulare manuală) și pentru a edita dimensiuni.
+- Al doilea pas al expertului pentru piscine editează dimensiunile planului primei conexiuni a piscinei.
 - Modificările scriu în `PUT /api/quota/plans/[connectionId]`.
-- Ștergerea revine la catalog sau la planul gol.
+- `DELETE` pe aceeași cale revine la catalog sau la un plan gol.
 
 ---
 

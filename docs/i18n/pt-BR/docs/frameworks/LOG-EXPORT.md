@@ -29,7 +29,7 @@ server (decrypt + validate config, reconcile cursor)
 - **Lote** linhas — `batch_size` por solicitação (padrão 500), linhas `max_rows_per_run` por execução (padrão 10000), portanto, um grande backlog drena vários ticks em vez de bloquear um.
 - **Entrega** — o cursor avança somente após `send()` ser resolvido. Um lote com falha deixa o cursor onde estava, para que as mesmas linhas sejam repetidas na próxima execução. A garantia é pelo menos uma vez mais a desduplicação no destino, não é verdade exatamente uma vez: BigQuery codifica cada linha pelo ID do registro de chamadas, que ele respeita com base no melhor esforço dentro de sua própria janela de desduplicação.
 - **Proteção de sobreposição** — o cron tick e `POST .../run` podem disparar juntos. Um destino já drenado é ignorado em vez de drenado duas vezes (`skipped: true` no resultado da execução), portanto, uma execução simultânea não pode reenviar um lote ou escrever o cursor ao contrário.
-- **Limpar recuperação** — se `cursor_row_id` terminar acima de `MAX(rowid)` (toda a tabela foi eliminada e rowids reiniciados), o executor retrocede para 0 em vez de ficar permanentemente cego.
+- **Limpar recuperação** — se `cursor_row_id` terminar acima de `MAX(rowid)` (toda a tabela foi eliminada e os rowids reiniciados), o executor retrocede para 0 em vez de ficar permanentemente cego.
 
 ### Corredor isolado e limites
 
@@ -68,11 +68,15 @@ Por padrão, a exportação carrega apenas os campos de resumo dos Logs** lista*
 | `pipeline_error`                 | Detalhe do erro no nível do pipeline para uma chamada com falha |
 | `bodies_truncated`               | Verdadeiro quando qualquer campo acima atinge `maxBodyBytes`    |
 
-Este é um conteúdo imediato, então é** desativado por padrão** e deliberadamente uma escolha por destino. O que vem é o que o painel mostra, porque export e `getCallLogById` compartilham a resolução de detalhes: as cargas úteis já são higienizadas com PII e editadas em segredo quando são gravadas, e uma chamada feita com uma chave `noLog` API não armazena nenhuma carga útil, portanto, não há nada para exportar.
+Este é um conteúdo imediato, então é** desativado por padrão** e deliberadamente uma escolha por destino. O que vem é o que o painel mostra, porque export e `getCallLogById` compartilham resolução de detalhes. A redação acontece quando uma chamada é registrada, não quando é exportada:
+
+- **Credenciais:** campos como `api_key`, `authorization` e `password` são armazenados como `[REDACTED]`. Uma chave colada em um prompt é um texto, não um campo, portanto é armazenada conforme digitada.
+- **Dados pessoais:** armazenado como recebido por padrão. Com `PII_RESPONSE_SANITIZATION` ativado, no `redact` (o modo padrão) ou `block`, os tipos selecionados em** Painel → Configurações → Segurança → PII mascaramento** são mascarados em solicitações e respostas. `PII_REDACTION_ENABLED` por si só não é suficiente: ele mascara a solicitação enviada ao provedor, enquanto a solicitação conforme o cliente a enviou e as respostas são armazenadas como recebidas. Ativar um sinalizador não altera as chamadas já registradas.
+- **Chaves sem registro:** uma chamada feita com uma chave `noLog` API não armazena nenhuma carga útil, portanto não há nada para exportar.
 
 As cargas úteis são lidas por linha do artefato do sistema de arquivos, portanto, a hidratação só é executada para destinos que a solicitaram. Um artefato ausente ou corrompido exporta seu resumo com cargas nulas em vez de falhar no lote e travar o cursor.
 
-`maxBodyBytes` (padrão 262144) limita cada campo. Cargas mais longas são** truncado em vez de descartado** — um prompt recortado ainda responde "o que foi perguntado" — e a linha é sinalizada com `bodies_truncated`. Deltas transmitidos pedaço por pedaço não são exportados; a resposta montada já está em `pipeline_provider_response` e `pipeline_client_response`.
+`maxBodyBytes` (padrão 262144) limita cada campo. Cargas mais longas são** truncado em vez de descartado** — um prompt cortado ainda responde "o que foi perguntado" — e a linha é sinalizada com `bodies_truncated`. Deltas transmitidos pedaço por pedaço não são exportados; a resposta montada já está em `pipeline_provider_response` e `pipeline_client_response`.
 
 ---
 

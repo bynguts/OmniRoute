@@ -402,9 +402,9 @@ resolveComboTargets / handleSingleModel
 - `percent` vindue: `. The <window> window resets at <time>.` Klokken er den nulstilling, som udbyderen rapporterer.
 - Tællbar enhed: `. Enough <window> usage is expected to clear by <time>.` Tiden er en øvre grænse fra det glidende vindue, hvis nøglen ikke sender andet.
 
-`<time>` er en ISO 8601 instant i UTC. Afslaget bærer derefter `Retry-After`: hele sekunder indtil det øjeblik, plus én. En klient, der venter så længe, prøver igen højst et sekund efter øjeblikkeligt. Når tidspunktet ikke er kendt, bærer afslaget hverken sætningen eller overskriften. Et absolut afslag på loftet giver ingen af delene. Den offentlige kode forbliver `quota_share_blocked`.
+`<time>` er en ISO 8601 instant i UTC. Afslaget bærer derefter `Retry-After`: hele sekunder indtil det øjeblik, plus én. En klient, der venter så længe, prøver igen højst et sekund efter øjeblikkeligt. Når tidspunktet ikke er kendt, bærer afslaget hverken sætningen eller overskriften. Et absolut afslag på loftet har ingen af delene. Den offentlige kode forbliver `quota_share_blocked`.
 
-Et delingsafslag berører ikke den delte forbindelse. Den indstiller ingen nedkøling, ingen modellås og ingen udbyderafbryderfejl, og de andre nøgler til poolen bliver ved med at blive serveret. Når hvert mål i en kombination afviser nøglen for sin andel, svarer kombinationen 429 uden at vente. Dens svar bærer antydningen som `Retry-After`. Indlejringsstien afslutter sit afslag med den samme sætning og sender ingen `Retry-After`.
+Et delingsafslag berører ikke den delte forbindelse. Den indstiller ingen nedkøling, ingen modellås og ingen udbyderafbryderfejl, og de andre nøgler til poolen bliver ved med at blive serveret. Når hvert mål i en kombination afviser nøglen for sin andel, svarer kombinationen 429 uden at vente. Dens svar bærer antydningen som `Retry-After`. Et afslag tælles ikke i `maxGlobalAttempts`, når der ikke blev ringet til en udbyder før det. Kombinationen springer derefter de andre mål, der er fastgjort til den samme forbindelse, for resten af anmodningen, med to undtagelser: en modelhætte nægter kun én model, og et mål med `fallbackOnlyOnQuotaExhaustion` bliver stadig spurgt, fordi dets eget afslag kan stoppe kombinationen. Indlejringsstien afslutter sit afslag med den samme sætning og sender ingen `Retry-After`.
 
 ### POST krog (rekordforbrug)
 
@@ -439,17 +439,16 @@ Straffen pålægges efter alle andre scoringsfaktorer. Det sænker autokombinati
 
 Komponenter (alle i `src/app/(dashboard)/dashboard/costs/quota-share/`):
 
-| Komponent              | Formål                                                                  |
-| ---------------------- | ----------------------------------------------------------------------- |
-| `QuotaConceptCard`     | Introduktionskort, der forklarer kvotedeling til nye brugere            |
-| `CreatePoolModal`      | Opret en ny kvotepulje (connection + name + initial allocations)        |
-| `PoolCard`             | Per-pulje oversigt: navn, forbindelse, tildelingstal                    |
-| `DimensionBar`         | Stablet bjælke pr. dimension: hver nøgles andel + globalt brug          |
-| `AllocationTable`      | Bord med forbrugt, fair share, deficit/surplus, låneflag                |
-| `BurnRateChart`        | EMA burn-rate linjediagram (doven Recharts via `dynamic()`)             |
-| `EditAllocationsModal` | Rediger tildelingsvægte, lofter og politikker for en pulje              |
-| `BorrowModeField`      | Lånetilstandsvælger (`saturation` eller `consent`) i guiden             |
-| `LendingBadge`         | Skrivebeskyttet badge på en nøgle, der låner ud, kun i `consent` puljer |
+| Komponent          | Formål                                                                  |
+| ------------------ | ----------------------------------------------------------------------- |
+| `QuotaConceptCard` | Introduktionskort, der forklarer kvotedeling til nye brugere            |
+| `PoolWizard`       | Opret eller rediger en pulje: konto, plangrænser, nøgler og tildelinger |
+| `PoolCard`         | Per-pulje oversigt: navn, forbindelse, tildelingstal                    |
+| `DimensionBar`     | Stablet bjælke pr. dimension: hver nøgles andel + globalt brug          |
+| `AllocationTable`  | Bord med forbrugt, fair share, deficit/surplus, låneflag                |
+| `BurnRateChart`    | EMA burn-rate linjediagram (doven Recharts via `dynamic()`)             |
+| `BorrowModeField`  | Lånetilstandsvælger (`saturation` eller `consent`) i guiden             |
+| `LendingBadge`     | Skrivebeskyttet badge på en nøgle, der låner ud, kun i `consent` puljer |
 
 Udlånsmærket viser procentdelen og, når den er sat, fristen i UTC med zonen angivet. Den bedømmer deadline på tidspunktet for brugsøjebliksbilledet. En udløbet eller ulæselig deadline vises som `lending expired`.
 
@@ -459,13 +458,13 @@ Siden kroger:
 - `usePoolUsage` — henter `GET /api/quota/pools/[id]/usage` efter behov.
 - `useLocalStoragePoolMigration` — kører én gang på mount for at migrere ældre LS data.
 
-Nøgletrinet i pool-guiden har en `Show usage by member to key holders` boks. Den indstiller puljens `memberBreakdown` indstilling (se [Medlemsbrug](#member-usage) ). Under den advarer guiden om, at en person, der ved, hvad en nøgle brugte, kan matche en bjælke med den pågældende nøgle. Med feltet afkrydset, står det sådan, når trinnet viser færre end tre eller mere end 20 nøgler, da søjlerne så forbliver skjulte. Den tæller nøglerne i trinnet og kan ikke fortælle, hvem af dem der kan fremsætte anmodninger.
+Pool-guidens nøgletrin har en `Show usage by member to key holders` boks. Den indstiller puljens `memberBreakdown` indstilling (se [Medlemsbrug](#member-usage) ). Under den advarer guiden om, at en person, der ved, hvad en nøgle brugte, kan matche en bjælke med den pågældende nøgle. Med afkrydsningsfeltet står det, når trinnet viser færre end tre eller mere end 20 nøgler, da søjlerne så forbliver skjulte. Den tæller nøglerne i trinnet og kan ikke fortælle, hvem af dem der kan fremsætte anmodninger.
 
-### `/dashboard/costs/quota-share/plans` — Udbyder plan config
+### Udbyder plan config
 
-- `ProviderPlanConfigClient.tsx`: rullemenu for at vælge en udbyder, se løst plan (automatisk fra katalog eller manuel tilsidesættelse) og redigere dimensioner.
+- Det andet trin i poolguiden redigerer plandimensionerne for poolens første forbindelse.
 - Ændringer skrives til `PUT /api/quota/plans/[connectionId]`.
-- Sletning vender tilbage til katalog eller tom plan.
+- `DELETE` på samme sti vender tilbage til kataloget eller til en tom plan.
 
 ---
 

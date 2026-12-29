@@ -393,7 +393,7 @@ resolveComboTargets / handleSingleModel
 
 `<time>` é um instante ISO 8601 em UTC. A recusa então carrega `Retry-After`: os segundos inteiros até aquele instante, mais um. Um cliente que espera tanto tempo tenta novamente no máximo um segundo após o instante. Quando o instante não é conhecido, a recusa não traz sentença nem cabeçalho. Uma recusa absoluta do limite não acarreta nenhuma das duas coisas. O código público permanece `quota_share_blocked`.
 
-Uma recusa de compartilhamento não afeta a conexão compartilhada. Ele não define nenhum resfriamento, nenhum bloqueio de modelo e nenhuma falha no disjuntor do provedor, e as outras chaves do pool continuam sendo atendidas. Quando cada alvo de um combo recusa a chave de seu compartilhamento, o combo responde 429 sem esperar. Sua resposta traz a dica `Retry-After`. O caminho embeddings termina sua recusa com a mesma frase e não envia `Retry-After`.
+Uma recusa de compartilhamento não afeta a conexão compartilhada. Ele não define nenhum resfriamento, nenhum bloqueio de modelo e nenhuma falha no disjuntor do provedor, e as outras chaves do pool continuam sendo atendidas. Quando cada alvo de um combo recusa a chave de seu compartilhamento, o combo responde 429 sem esperar. Sua resposta traz a dica `Retry-After`. Uma recusa não é contabilizada em `maxGlobalAttempts` quando nenhum provedor foi chamado antes dela. O combo então ignora os outros alvos fixados na mesma conexão durante o restante da solicitação, com duas exceções: um limite de modelo recusa apenas um modelo, e um alvo com `fallbackOnlyOnQuotaExhaustion` ainda é solicitado, porque sua própria recusa pode interromper o combo. O caminho embeddings termina sua recusa com a mesma frase e não envia `Retry-After`.
 
 ### gancho POST (consumo recorde)
 
@@ -428,17 +428,16 @@ A penalidade é aplicada após todos os outros fatores de pontuação. Ele reduz
 
 Componentes (todos em `src/app/(dashboard)/dashboard/costs/quota-share/`):
 
-| Componente             | Propósito                                                                      |
-| ---------------------- | ------------------------------------------------------------------------------ |
-| `QuotaConceptCard`     | Cartão introdutório explicando o compartilhamento de cotas para novos usuários |
-| `CreatePoolModal`      | Crie um novo pool de cotas (conexão + nome + alocações iniciais)               |
-| `PoolCard`             | Resumo por pool: nome, conexão, contagem de alocações                          |
-| `DimensionBar`         | Barra empilhada por dimensão: a participação de cada chave + uso global        |
-| `AllocationTable`      | Tabela com consumo, fair share, deficit/surplus, sinalizador de empréstimo     |
-| `BurnRateChart`        | gráfico de linhas de taxa de queima EMA (recharts preguiçosos via `dynamic()`) |
-| `EditAllocationsModal` | Editar pesos, limites e políticas de alocação para um pool                     |
-| `BorrowModeField`      | Seletor de modo de empréstimo (`saturation` ou `consent`) no assistente        |
-| `LendingBadge`         | Selo somente leitura em uma chave que empresta, somente em pools `consent`     |
+| Componente         | Propósito                                                                      |
+| ------------------ | ------------------------------------------------------------------------------ |
+| `QuotaConceptCard` | Cartão introdutório explicando o compartilhamento de cotas para novos usuários |
+| `PoolWizard`       | Crie ou edite um pool: conta, limites do plano, chaves e alocações             |
+| `PoolCard`         | Resumo por pool: nome, conexão, contagem de alocações                          |
+| `DimensionBar`     | Barra empilhada por dimensão: a participação de cada chave + uso global        |
+| `AllocationTable`  | Tabela com consumo, fair share, deficit/surplus, sinalizador de empréstimo     |
+| `BurnRateChart`    | gráfico de linhas de taxa de queima EMA (recharts preguiçosos via `dynamic()`) |
+| `BorrowModeField`  | Seletor de modo de empréstimo (`saturation` ou `consent`) no assistente        |
+| `LendingBadge`     | Selo somente leitura em uma chave que empresta, somente em pools `consent`     |
 
 O crachá de empréstimo mostra o percentual e, quando definido, o prazo em UTC com a zona nomeada. Ele julga o prazo no momento do instantâneo de uso. Um prazo expirado ou ilegível é exibido como `lending expired`.
 
@@ -450,11 +449,11 @@ Os ganchos da página:
 
 A etapa de chaves do assistente de pool possui uma caixa `Show usage by member to key holders`. Ele define a opção `memberBreakdown` do pool (consulte [Uso de membros](#member-usage) ). Abaixo dele, o assistente avisa que alguém que sabe qual chave é usada pode combinar uma barra com essa chave. Com a caixa marcada, isso ocorre quando a etapa lista menos de três ou mais de 20 teclas, pois as barras permanecem ocultas. Ele conta as chaves na etapa e não consegue dizer quais delas podem fazer solicitações.
 
-### Configuração do plano do provedor `/dashboard/costs/quota-share/plans` —
+### Configuração do plano do provedor
 
-- `ProviderPlanConfigClient.tsx`: menu suspenso para selecionar um provedor, visualizar o plano resolvido (automático do catálogo ou substituição manual) e editar dimensões.
+- A segunda etapa do assistente de pool edita as dimensões do plano da primeira conexão do pool.
 - As alterações são gravadas em `PUT /api/quota/plans/[connectionId]`.
-- A exclusão reverte para catálogo ou plano vazio.
+- `DELETE` no mesmo caminho reverte para o catálogo ou para um plano vazio.
 
 ---
 

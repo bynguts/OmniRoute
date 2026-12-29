@@ -79,7 +79,7 @@ const redis = new Redis(REDIS_URL, {
 **關鍵權衡：**
 
 - `maxRetriesPerRequest: null` + `retryStrategy` —是生產的首選，因此短暫的Redis重新啟動不會立即使每個請求失敗。 `checkRateLimit()`中的記憶體回退吸收了故障路徑。
-- `lazyConnect: true` —避免了在伺服器開始接受連線之前啟動對Redis依賴。
+- `lazyConnect: true` — avoids a startup dependency on Redis being up before the server begins accepting connections.
 - `enableAutoPipelining: true` —減少並發速率限制檢查的往返次數；在單一連線上> 50 RPS是有益的。
 
 ### Redis伺服器配置（`redis.conf`）
@@ -108,11 +108,11 @@ activedefrag yes                     # auto‑defragment when fragmentation >10%
 
 ### Docker撰寫設置
 
-產品組合 (`docker-compose.prod.yml`) 使用`redis:8.8.5-alpine`。添加：
+產品組合 (`docker-compose.prod.yml`) 使用`redis:8.8.6-alpine`。添加：
 
 ```yaml
 redis:
-  image: redis:8.8.5-alpine
+  image: redis:8.8.6-alpine
   command:
     [
       "redis-server",
@@ -191,7 +191,7 @@ flowchart LR
 | `src/lib/db/apiKeys.ts`            | 驗證快取— Redis→SQLite後備                    |
 | `src/lib/quota/redisQuotaStore.ts` | 用於可選配額存儲的單獨Redis客戶端             |
 | `src/lib/quota/storeFactory.ts`    | 在`sqlite`和`redis`配額驅動程式之間切換       |
-| `docker-compose.prod.yml`          | Prod Redis容器（映像`redis:8.8.5-alpine`）    |
+| `docker-compose.prod.yml`          | Prod Redis容器（映像`redis:8.8.6-alpine`）    |
 | `.env.example`                     | Redis環境變數文件                             |
 | `src/app/api/local/redis/`         | 用於開發容器編排的API路由                     |
 | `bin/cli/commands/redis.mjs`       | 用於開發容器編排的CLI指令                     |

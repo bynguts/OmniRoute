@@ -31,24 +31,24 @@ mabadiliko na mikataba yake, ukaguzi mahususi, na ufunikaji wa CI.
 
 ## Njia za dhahabu kwa aina ya mabadiliko
 
-Amri zilizo hapa chini ni ukaguzi unaozingatia kiwango cha chini zaidi, sio ruhusa ya kuruka jaribio ambalo linashughulikia moja kwa moja tabia uliyobadilisha.
+Amri zilizo hapa chini ni ukaguzi wa kima cha chini zaidi, sio ruhusa ya kuruka jaribio ambalo linashughulikia moja kwa moja tabia uliyobadilisha.
 
 ### Mtoa huduma
 
 **Mikataba**
 
 - Ufafanuzi wa mtoaji katika `src/shared/constants/providers/` na muundo wake katika `src/shared/constants/providers.ts`.
-- Mifano na uwezo katika `open-sse/config/providerRegistry.ts` au faili zake za usajili zilizotolewa.
+- Miundo na uwezo katika `open-sse/config/providerRegistry.ts` au faili zake za usajili zilizotolewa.
 - uteuzi wa Executor/translator, OAuth au usanidi wa ufunguo wa API na vipengee vya dashibodi. Usiweke michoro `docs/reference/PROVIDER_REFERENCE.md` au README iliyofanywa upya: uonyeshaji upya wa toleo unaiandika upya (`check:pr-derived-paths` inashindwa kipengele cha PR kinachozibeba).
-- Hati tambulishi za umma lazima zitumie `resolvePublicCred()`; majibu ya makosa lazima yatumie visaidizi vya hitilafu vilivyoshirikiwa. Tazama `docs/security/PUBLIC_CREDS.md` (git; haijajumuishwa `/docs`) na [Usafishaji wa Makosa](../security/ERROR_SANITIZATION.md).
+- Hati tambulishi za umma lazima zitumie `resolvePublicCred()`; majibu ya makosa lazima yatumie visaidizi vya hitilafu vilivyoshirikiwa. Tazama `docs/security/PUBLIC_CREDS.md` (git; haijajumuishwa `/docs`) na [Hitilafu ya Usafishaji](../security/ERROR_SANITIZATION.md).
 
 **Kitanzi kilicholenga**
 
 ```bash
 npm run check:provider-consistency
 npm run check:provider-assets
-node --import tsx/esm --test tests/unit/provider-translate-path-golden.test.ts
-node --import tsx/esm --test tests/unit/<provider-or-executor>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/provider-translate-path-golden.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<provider-or-executor>.test.ts
 npm run gen:provider-reference   # preview the generated reference; do not commit it
 npm run lint
 ```
@@ -67,7 +67,7 @@ Pia jaribu kila ombi la familia lililoathiriwa: gumzo, Majibu, picha, upachikaji
 **Kitanzi kilicholenga**
 
 ```bash
-node --import tsx/esm --test tests/unit/combo-<behavior>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/combo-<behavior>.test.ts
 npm run test:combo:matrix        # strategy or dispatch changes
 npm run check:known-symbols      # strategy registration changes
 npm run lint
@@ -86,13 +86,13 @@ Tumia majaribio ya kinadharia ya kudhihakiwa ndani ya nchi. Sigara za kuchana mo
 **Kitanzi kilicholenga**
 
 ```bash
-node --import tsx --test tests/unit/dashboard/<feature>.test.ts
+node --import tsx --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/dashboard/<feature>.test.ts
 npx vitest run --config vitest.config.ts tests/unit/ui/<component>.test.tsx
 npm run check:dashboard-typecheck
 npm run lint
 ```
 
-Endesha programu kwa maingiliano au mabadiliko ya kuona na uangalie lango nyembamba na pana. CI inaendesha ujenzi wa uzalishaji na vyumba vipana zaidi; tabia ya kuona bado inahitaji kipengele kilicholengwa, Playwright, au ukaguzi wa mwongozo ulioandikwa unaofaa kwa mabadiliko.
+Endesha programu kwa maingiliano au mabadiliko ya kuona na uangalie lango nyembamba na pana. CI inaendesha ujenzi wa uzalishaji na vyumba vipana zaidi; tabia ya kuona bado inahitaji kipengele kilicholengwa, Playwright, au ukaguzi wa mwongozo ulionakiliwa unaofaa kwa mabadiliko.
 
 ### i18n
 
@@ -102,7 +102,7 @@ Endesha programu kwa maingiliano au mabadiliko ya kuona na uangalie lango nyemba
 - katalogi CLI huishi kando chini ya `bin/cli/locales/`.
 - Hifadhi vishika nafasi vya ICU na vitambulisho haswa. Usitafsiri majina ya product/provider/model, itifaki na vichwa vya habari, amri, vitambulishi vya code/JSON, URLs, vigezo vya mazingira, au maneno yanayolindwa kama vile `OmniRoute`, `OAuth`, `MCP`, na `A2A`. Orodha ya sasa ya chanzo ni `scripts/i18n/glossary/protected-terms.json`.
 
-Kipengele PR huhariri `src/i18n/messages/en.json` pekee (CLI: `bin/cli/locales/en.json`); lugha zingine hukamilika mara moja kwa kila toleo kwa uonyeshaji upya wa toleo au wimbi la tafsiri (`docs/guides/I18N.md` → "Kipengele cha PRs touch `en.json` pekee"). `npm run check:pr-derived-paths` inashindwa na kipengele PR ambacho huhariri katalogi nyingine ya eneo.
+Kipengele PR huhariri `src/i18n/messages/en.json` pekee (CLI: `bin/cli/locales/en.json`); lugha zingine hukamilika mara moja kwa kila toleo kwa uonyeshaji upya wa toleo au wimbi la tafsiri (`docs/guides/I18N.md` → "Kipengele cha PRs touch `en.json` pekee"). `npm run check:pr-derived-paths` inashindwa kipengele cha PR ambacho huhariri katalogi nyingine ya eneo.
 
 **Kitanzi kilicholenga**
 
@@ -131,7 +131,7 @@ Huu ni mwongozo kwa mfumo uliopo, si mwaliko wa kupanua zana zake au muundo muhi
 **Kitanzi kilicholenga**
 
 ```bash
-node --import tsx/esm --test tests/unit/cli/<command>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/cli/<command>.test.ts
 node scripts/check/check-cli-i18n.mjs --mode=pr
 npm run build:cli             # generated/bundled CLI changes
 npm run check:pack-policy     # package-surface changes
@@ -153,8 +153,8 @@ Tumia amri kamili katika saraka ya data ya muda wakati tabia inategemea uchangan
 ```bash
 npm run check:migration-numbering
 npm run check:db-rules
-node --import tsx/esm --test tests/unit/db/<domain>.test.ts
-node --import tsx/esm --test tests/unit/db/migration-<number>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/db/<domain>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/db/migration-<number>.test.ts
 npm run lint
 ```
 
@@ -166,12 +166,12 @@ Jaribu hifadhidata mpya na usasishe kutoka kwa schema ya hapo awali wakati wa ku
 
 - Mizizi na nafasi ya kazi manifests/lockfile, `scripts/build/`, Next.js mkusanyiko wa pekee, maudhui ya kifurushi cha `dist/`, metadata ya jukwaa la Electron, mtiririko wa kazi CI, na walinzi wa usambazaji.
 - Masafa ya Njia zinazotumika na matumizi ya Bun yaliyoorodheshwa katika `CLAUDE.md` lazima yabaki bila kubadilika.
-- Jenga mabaki ya kusalia bila kufuatiliwa; utegemezi, leseni, mtiririko wa kazi, na sera za kifurushi zinatumika.
+- Uundaji wa mabaki hukaa bila kufuatiliwa; utegemezi, leseni, mtiririko wa kazi, na sera za kifurushi zinatumika.
 
 **Kitanzi kilicholenga**
 
 ```bash
-node --import tsx/esm --test tests/unit/build/<behavior>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/build/<behavior>.test.ts
 npm run check:build-scope
 npm run check:lockfile         # dependency or lockfile changes
 npm run check:pack-policy      # published package surface changes

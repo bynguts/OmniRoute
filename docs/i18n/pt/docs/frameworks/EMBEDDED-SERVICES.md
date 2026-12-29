@@ -289,7 +289,7 @@ Pare graciosamente o 9Router. Envia SIGTERM, espera 15 s e SIGKILL se ainda esti
 
 #### `POST /api/services/9router/restart`
 
-Equivalente a `stop()` e `start()` no bloqueio de funcionamento.
+Equivalente a `stop()` e `start()` no bloqueio de operação.
 
 **Corpo do pedido:** nenhum
 
@@ -435,7 +435,7 @@ CLIProxyAPI tem o mesmo formato de ponto final que 9Router menos `rotate-key`, m
 | `GET`  | `/api/services/cliproxy/status`     | Estado + DB ao vivo (sem `apiKeyMasked`) |
 | `POST` | `/api/services/cliproxy/auto-start` | Alternar arranque automático             |
 
-O endpoint `GET /api/services/{name}/logs` partilhado (ver §4.1) funciona para todos os quatro serviços utilizando o segmento dinâmico `[name]`.
+O endpoint partilhado `GET /api/services/{name}/logs` (ver §4.1) funciona para todos os quatro serviços utilizando o segmento dinâmico `[name]`.
 
 ---
 
@@ -472,6 +472,16 @@ Bifrost é um back-end de retransmissão de gateway Go AI (`@maximhq/bifrost`). 
 
 **Cablagem de encaminhamento:** Quando `BIFROST_BASE_URL` não está definido e a instância supervisionada do Bifrost está em execução, `getBifrostRoutingConfig()` (em `routingBackend.ts`) utiliza automaticamente `http://127.0.0.1:{port}` como base de retransmissão URL. O env `BIFROST_BASE_URL` explícito tem sempre precedência.
 
+**Pedidos que permanecem no pipeline nativo:** A Bifrost escolhe a sua própria conta de fornecedor. Os pedidos que necessitam da conta ou dos registos do OmniRoute são atendidos pelo próprio OmniRoute. Em `/v1/chat/completions` e `/v1/messages` transportam o cabeçalho `X-Routing-Fallback: bifrost-ineligible`, também quando `OMNIROUTE_RELAY_BACKEND=bifrost`:
+
+- está ativada uma opção de escrita (solicitação PII, resposta PII ou credenciais);
+- um gancho de pré-solicitação global ou um plugin está ativo;
+- a chave foi desligada ou o pedido carrega `x-omniroute-no-log`;
+- o modelo é um combo ou uma `auto` route , ou a chave ou o pedido corrige outro modelo;
+- a chave API tem contas permitidas ou preferenciais, um proxy de saída, pools de quotas, um limite de sessões simultâneas, um orçamento (próprio, do seu grupo ou da sua equipa), um limite de token ou uma quota de chave por minuto ou mensal.
+
+Tal pedido necessita de uma conta de fornecedor em OmniRoute; uma conta que existe apenas na configuração Bifrost não atende. Os modelos, endpoints, cronograma e limites de pedido de uma chave são verificados antes do sidecar ser chamado.
+
 ---
 
 ### 4.5 Terminais Dario (12 percursos)
@@ -493,9 +503,9 @@ open-wa (`@open-wa/wa-automate`) conduz uma instância headless do Chromium (via
 | `POST` | `/api/services/openwa/auto-start` | Alternar arranque automático                          |
 | `GET`  | `/api/services/openwa/logs`       | SSE log tail (via `[name]/logs` dynamic route shared) |
 
-**chave API :** injectado como `WA_KEY` — open-wa generic `WA_*` -prefixed env override mapeia-o na opção `--key`/`-k` CLI (`dist/cli/setup.js::envArgs()`, verificado em relação ao pacote 4.76.0 instalado). `ow_` com prefixo quando gerado por `generateServiceApiKey()`. open-wa lê a chave de um cabeçalho `key`/`api_key` HTTP (não `Authorization: Bearer`); `/api-docs*` está explicitamente isento da verificação (`setupAuthenticationLayer` in `dist/cli/server.js`), pelo que a investigação de integridade não necessita de cabeçalho de autenticação.
+**chave API :** injetado como `WA_KEY` — open-wa genérico `WA_*` -prefixed env override mapeia-o na opção `--key`/`-k` CLI (`dist/cli/setup.js::envArgs()`, verificado em relação ao pacote 4.76.0 instalado). `ow_` com prefixo quando gerado por `generateServiceApiKey()`. open-wa lê a chave de um cabeçalho `key`/`api_key` HTTP (não `Authorization: Bearer`); `/api-docs*` está explicitamente isento da verificação (`setupAuthenticationLayer` in `dist/cli/server.js`), portanto, a investigação de integridade não precisa de cabeçalho de autenticação.
 
-**Emparelhamento:** o open-wa não é oficial e não está afiliado ao WhatsApp — o número ligado acarreta um risco de banimento da própria detecção de automação do WhatsApp. Na primeira inicialização, o código QR de emparelhamento é impresso em stdout e apresentado através do fluxo panel/SSE Logs existente — ainda não existe um endpoint de imagem QR dedicado nesta integração.
+**Emparelhamento:** open-wa is unofficial and unaffiliated with WhatsApp — the connected number carries a ban risk from WhatsApp's own automation detection. On first start, the pairing QR code is printed to stdout and surfaced through the existing Logs panel/SSE stream — there is no dedicated QR-image endpoint in this integration yet.
 
 ---
 
@@ -523,7 +533,7 @@ LLMLingua é um sidecar de compressão imediata `@atjsh/llmlingua-2` (modelo rea
 
 ### 4.8 terminais de caixa única (8 rotas)
 
-sing-box tem o mesmo formato de endpoint que Mux — sem rota `rotate-key`, sem injecção de chave API (`needsApiKey: false` in `bootstrap.ts`). É gerido apenas pelo ciclo de vida: nunca é um fornecedor routing/LLM. `install()` descarrega o binário de lançamento oficial GitHub (`SagerNet/sing-box`) para a versão fixada (`SINGBOX_PINNED_VERSION` em `src/lib/services/installers/singbox.ts`) e verifica o seu SHA256 em relação a uma soma de verificação introduzida no mesmo ficheiro antes de o gravar no disco. — qualquer outra versão solicitada é rejeitada.
+sing-box tem o mesmo formato de endpoint que Mux — sem rota `rotate-key`, sem injecção de chave API (`needsApiKey: false` in `bootstrap.ts`). É gerido apenas pelo ciclo de vida: nunca é um fornecedor routing/LLM. `install()` baixa o binário de lançamento oficial GitHub (`SagerNet/sing-box`) para a versão fixada (`SINGBOX_PINNED_VERSION` em `src/lib/services/installers/singbox.ts`) e verifica seu SHA256 em relação a uma soma de verificação inserida no mesmo arquivo antes de gravá-lo no disco. — qualquer outra versão solicitada é rejeitada.
 
 | Método | Percurso                                     | Descrição                                                                      |
 | ------ | -------------------------------------------- | ------------------------------------------------------------------------------ |

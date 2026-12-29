@@ -46,8 +46,8 @@
 ```bash
 npm run check:provider-consistency
 npm run check:provider-assets
-node --import tsx/esm --test tests/unit/provider-translate-path-golden.test.ts
-node --import tsx/esm --test tests/unit/<provider-or-executor>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/provider-translate-path-golden.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/<provider-or-executor>.test.ts
 npm run gen:provider-reference   # preview the generated reference; do not commit it
 npm run lint
 ```
@@ -66,7 +66,7 @@ npm run lint
 **फोकस्ड लूप**
 
 ```bash
-node --import tsx/esm --test tests/unit/combo-<behavior>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/combo-<behavior>.test.ts
 npm run test:combo:matrix        # strategy or dispatch changes
 npm run check:known-symbols      # strategy registration changes
 npm run lint
@@ -79,13 +79,13 @@ npm run lint
 **अनुबंध**
 
 - Next.js route/page और `src/app/` और `src/shared/components/` के अंतर्गत साझा घटक सीमाएँ।
-- API प्रतिक्रिया आकार, loading/empty/error स्थिति, कीबोर्ड और स्क्रीन-रीडर व्यवहार, उत्तरदायी लेआउट, थीम और स्थानीय विस्तार।
+- API प्रतिक्रिया आकार, loading/empty/error स्थिति, कीबोर्ड और स्क्रीन-रीडर व्यवहार, उत्तरदायी लेआउट, थीमिंग और स्थानीय विस्तार।
 - `src/i18n/messages/en.json` में अंग्रेजी UI स्रोत स्ट्रिंग्स; नई उपयोगकर्ता-सामना वाली प्रतिलिपि को हार्ड-कोड न करें।
 
 **फोकस्ड लूप**
 
 ```bash
-node --import tsx --test tests/unit/dashboard/<feature>.test.ts
+node --import tsx --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/dashboard/<feature>.test.ts
 npx vitest run --config vitest.config.ts tests/unit/ui/<component>.test.tsx
 npm run check:dashboard-typecheck
 npm run lint
@@ -117,7 +117,7 @@ npm run lint
 
 `--mode=pr` के बिना ये गेट स्थानीय रूप से रिलीज़ मोड में चलते हैं और `en.json` में चक्र में जोड़ी गई या फिर से लिखी गई प्रत्येक कुंजी की रिपोर्ट करते हैं; यह रिलीज़ रिफ्रेश का काम है, आपका नहीं PR।
 
-यह मौजूदा सिस्टम के लिए मार्गदर्शन है, न कि इसके टूलींग या प्रमुख मॉडल का विस्तार करने का निमंत्रण। जब प्रतिस्थापन प्रणाली डिज़ाइन की जा रही हो तो i18n पैच को सर्जिकल रखें। बाहरी सेवाओं को कॉल करने वाले अनुवाद आदेश न चलाएं जब तक कि कार्य के लिए स्पष्ट रूप से जेनरेट किए गए अनुवाद की आवश्यकता न हो और आपने परिणामी अंतर की समीक्षा न कर ली हो।
+यह मौजूदा सिस्टम के लिए मार्गदर्शन है, न कि इसके टूलींग या मुख्य मॉडल का विस्तार करने का निमंत्रण। जब प्रतिस्थापन प्रणाली डिज़ाइन की जा रही हो तो i18n पैच को सर्जिकल रखें। बाहरी सेवाओं को कॉल करने वाले अनुवाद आदेश न चलाएं जब तक कि कार्य के लिए स्पष्ट रूप से जेनरेट किए गए अनुवाद की आवश्यकता न हो और आपने परिणामी अंतर की समीक्षा न कर ली हो।
 
 ### CLI
 
@@ -130,7 +130,7 @@ npm run lint
 **फोकस्ड लूप**
 
 ```bash
-node --import tsx/esm --test tests/unit/cli/<command>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/cli/<command>.test.ts
 node scripts/check/check-cli-i18n.mjs --mode=pr
 npm run build:cli             # generated/bundled CLI changes
 npm run check:pack-policy     # package-surface changes
@@ -152,8 +152,8 @@ npm run lint
 ```bash
 npm run check:migration-numbering
 npm run check:db-rules
-node --import tsx/esm --test tests/unit/db/<domain>.test.ts
-node --import tsx/esm --test tests/unit/db/migration-<number>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/db/<domain>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/db/migration-<number>.test.ts
 npm run lint
 ```
 
@@ -170,7 +170,7 @@ npm run lint
 **फोकस्ड लूप**
 
 ```bash
-node --import tsx/esm --test tests/unit/build/<behavior>.test.ts
+node --import tsx/esm --import ./open-sse/utils/setupPolyfill.ts --import ./tests/_setup/isolateDataDir.ts --test tests/unit/build/<behavior>.test.ts
 npm run check:build-scope
 npm run check:lockfile         # dependency or lockfile changes
 npm run check:pack-policy      # published package surface changes
@@ -254,11 +254,11 @@ npm run dev:candidate -- run --from-tarball <file.tgz>  # कहीं और (C
 
 ## स्थानीय लूप बनाम CI
 
-| प्रत्येक पैच के लिए स्थानीय रूप से चलाएँ                                       | CI व्यापक संकेत प्रदान करता है                                        |
-| ------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
-| ऊपर दिए गए प्रत्यक्ष व्यवहार परीक्षण और श्रेणी गेट                             | शार्ड किया गया पूर्ण यूनिट सुइट और क्रमिक परीक्षण                     |
-| `npm run lint`                                                                 | Vitest सुइट और कवरेज/गुणवत्ता रैचेट                                   |
-| टाइपचेक या बिल्ड केवल तभी, जब प्रभावित अनुबंध में इसकी आवश्यकता हो             | प्रोडक्शन बिल्ड, सुरक्षा, दस्तावेज़, निर्भरता और PR-नीति गेट          |
+| प्रत्येक पैच के लिए स्थानीय रूप से चलाएँ                                    | CI व्यापक संकेत प्रदान करता है                                 |
+| ------------------------------------------------------------------ | --------------------------------------------------------- |
+| ऊपर दिए गए प्रत्यक्ष व्यवहार परीक्षण और श्रेणी गेट                         | शार्ड किया गया पूर्ण यूनिट सुइट और क्रमिक परीक्षण                |
+| `npm run lint`                                                     | Vitest सुइट और कवरेज/गुणवत्ता रैचेट                             |
+| टाइपचेक या बिल्ड केवल तभी, जब प्रभावित अनुबंध में इसकी आवश्यकता हो          | प्रोडक्शन बिल्ड, सुरक्षा, दस्तावेज़, निर्भरता और PR-नीति गेट        |
 | मैन्युअल इंटरैक्शन/लाइव जाँच केवल तभी, जब स्वचालन व्यवहार को प्रमाणित न कर सके | वर्कफ़्लो द्वारा कॉन्फ़िगर की गई क्रॉस-जॉब एकीकरण और प्लेटफ़ॉर्म जाँच |
 
 एक सफल केंद्रित लूप बदले गए अनुबंध के बारे में प्रमाण है, यह इस बात का प्रमाण नहीं है कि असंबंधित CI जाँचें

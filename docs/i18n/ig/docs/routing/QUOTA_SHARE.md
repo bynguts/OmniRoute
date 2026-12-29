@@ -402,7 +402,7 @@ resolveComboTargets / handleSingleModel
 
 `<time>` bụ ISO 8601 ozugbo na UTC. Ọjụjụ ahụ na-ebu `Retry-After`: sekọnd ole na ole ruo oge ahụ, gbakwunyere otu. Onye ahịa na-echere ogologo oge ahụ na-agbagharị n'otu oge ka otu nkeji gachara. Mgbe amaghị ozugbo, ọjụjụ ahụ anaghị ebu ahịrịokwu ma ọ bụ nkụnye eji isi mee. Ọjụjụ okpu zuru oke anaghị ebukwa ya. Koodu ọha na-anọ `quota_share_blocked`.
 
-Ọjụjụ nkekọrịta anaghị emetụ njikọ nkekọrịtara aka. Ọ na-edobe oyi, enweghị mkpọchi nlereanya na enweghị onye na-eweta ihe mebiri emebi, yana igodo ndị ọzọ nke ọdọ mmiri ahụ ka na-eje ozi. Mgbe ebumnuche ọ bụla nke ngwakọta jụrụ igodo maka òkè ya, ngwakọta ahụ na-aza 429 na-echeghị. Azịza ya na-enye nkọwa dị ka `Retry-After`. Ụzọ ntinye na-eji otu ahịrịokwu mechie ọjụjụ ya na-ezigaghị `Retry-After`.
+Ọjụjụ nkekọrịta anaghị emetụ njikọ nkekọrịtara aka. Ọ naghị edobe oyi oyi, enweghị mkpọchi nlereanya yana enweghị mmebi nke onye na-eweta ya, yana igodo ndị ọzọ nke ọdọ mmiri ahụ ka na-eje ozi. Mgbe ebumnuche ọ bụla nke ngwakọta jụrụ igodo maka òkè ya, ngwakọta ahụ na-aza 429 na-echeghị. Azịza ya na-enye nkọwa dị ka `Retry-After`. Agụghị ọjụjụ na `maxGlobalAttempts` mgbe ọ nweghị onye na-eweta ya kpọrọ ya. Ngwakọta ahụ wee wụpụ ebumnuche ndị ọzọ etinyere n'otu njikọ ahụ maka arịrịọ ndị ọzọ, ma ewezuga abụọ: okpu ihe atụ jụrụ otu ụdị naanị, a ka na-ajụkwa ebumnuche nwere `fallbackOnlyOnQuotaExhaustion`, n'ihi na ọjụjụ nke ya nwere ike ịkwụsị ngwakọta ahụ. Ụzọ ntinye na-eji otu ahịrịokwu mechie ọjụjụ ya na-ezigaghị `Retry-After`.
 
 ### nko POST (eri ndekọ)
 
@@ -437,17 +437,16 @@ A na-etinye ntaramahụhụ ahụ ka emechara akara akara ndị ọzọ niile. �
 
 Ngwa (niile na `src/app/(dashboard)/dashboard/costs/quota-share/`):
 
-| Akụkụ                  | Ebumnuche                                                              |
-| ---------------------- | ---------------------------------------------------------------------- |
-| `QuotaConceptCard`     | Kaadị mmeghe na-akọwa ịkekọrịta oke nye ndị ọrụ ọhụrụ                  |
-| `CreatePoolModal`      | Mepụta ọdọ mmiri oke ọhụrụ (njikọ + aha + nkebi mbụ)                   |
-| `PoolCard`             | Nchịkọta otu-ọdọ mmiri: aha, njikọ, ọnụ ọgụgụ nkenye                   |
-| `DimensionBar`         | Ogwe akpakọbara n'otu akụkụ: oke igodo ọ bụla + ojiji zuru ụwa ọnụ     |
-| `AllocationTable`      | Tebụlụ nwere eripịa, òkè ziri ezi, deficit/surplus, ọkọlọtọ agbaziri   |
-| `BurnRateChart`        | chaatị ahịrị ọnụ EMA ọkụ (nkwụghachi azụ site na `dynamic()`)          |
-| `EditAllocationsModal` | Dezie oke oke, okpu, na amụma maka ọdọ mmiri                           |
-| `BorrowModeField`      | Biri ụdịdị nhọrọ (`saturation` ma ọ bụ `consent`) na ọkachamara        |
-| `LendingBadge`         | baajị na-agụ naanị na igodo na-agbazinye, na ọdọ mmiri `consent` naanị |
+| Akụkụ              | Ebumnuche                                                              |
+| ------------------ | ---------------------------------------------------------------------- |
+| `QuotaConceptCard` | Kaadị mmeghe na-akọwa ịkekọrịta oke nye ndị ọrụ ọhụrụ                  |
+| `PoolWizard`       | Mepụta ma ọ bụ dezie ọdọ mmiri: akaụntụ, oke atụmatụ, igodo na oke     |
+| `PoolCard`         | Nchịkọta otu-ọdọ mmiri: aha, njikọ, ọnụ ọgụgụ nkenye                   |
+| `DimensionBar`     | Ogwe akpakọbara n'otu akụkụ: oke igodo ọ bụla + ojiji zuru ụwa ọnụ     |
+| `AllocationTable`  | Tebụlụ nwere eripịa, òkè ziri ezi, deficit/surplus, ọkọlọtọ agbaziri   |
+| `BurnRateChart`    | chaatị ahịrị ọnụ EMA ọkụ (nkwụghachi azụ site na `dynamic()`)          |
+| `BorrowModeField`  | Biri ụdịdị nhọrọ (`saturation` ma ọ bụ `consent`) na ọkachamara        |
+| `LendingBadge`     | baajị na-agụ naanị na igodo na-agbazinye, na ọdọ mmiri `consent` naanị |
 
 baajị nbinye ego na-egosi pasentị na, mgbe edobere ya, njedebe na UTC nwere mpaghara aha ya. Ọ na-ekpebi njedebe n'oge foto ojiji. Oge ngwụcha ma ọ bụ enweghị ike ịgụ na-egosi dị ka `lending expired`.
 
@@ -459,11 +458,11 @@ Nko ibe ahụ:
 
 Nzọụkwụ igodo nke ọkachamara ọdọ mmiri nwere igbe `Show usage by member to key holders`. Ọ na-edobe nhọrọ `memberBreakdown` ọdọ mmiri (lee [ojiji ndị otu](#member-usage) ). N'okpuru ya, ọkachamara na-adọ aka ná ntị na onye maara ihe otu igodo ejiri nwere ike dakọtara mmanya na igodo ahụ. N'iji akara nke igbe ahụ, ọ na-ekwu otú ahụ mgbe nzọụkwụ ahụ depụtara ihe na-erughị igodo atọ ma ọ bụ karịa 20, ebe ogwe ahụ na-ezobe ya. Ọ na-agụ mkpịsị ugodi dị na nzọụkwụ na enweghị ike ịkọ onye n'ime ha nwere ike ịrịọ arịrịọ.
 
-### `/dashboard/costs/quota-share/plans` — Onye na-enye atụmatụ nhazi
+### Nhazi atụmatụ inye
 
-- `ProviderPlanConfigClient.tsx`: dropdown ka ịhọrọ onye na-eweta, lelee atụmatụ edoziziri (na akpaaka site na katalọgụ ma ọ bụ akwụkwọ ntuziaka), wee dezie akụkụ.
+- Nzọụkwụ nke abụọ nke ọkachamara ọdọ mmiri na-edezi akụkụ atụmatụ nke njikọ mbụ ọdọ mmiri ahụ.
 - Mgbanwe dee na `PUT /api/quota/plans/[connectionId]`.
-- Nhichapụ laghachiri na katalọgụ ma ọ bụ atụmatụ efu.
+- `DELETE` n'otu ụzọ ahụ na-alaghachi na katalọgụ ma ọ bụ na atụmatụ efu.
 
 ---
 

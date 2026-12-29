@@ -35,7 +35,7 @@ Kedua-dua profil ini ialah **pilihan peluasan skala untuk penggunaan yang mencap
 
 | Perkhidmatan | Imej                    | Pelabuhan   | Nota                                                   |
 | ------------ | ----------------------- | ----------- | ------------------------------------------------------ |
-| `qdrant`     | `qdrant/qdrant:v1.17.1` | `6333` HTTP | indeks HNSW ; volum berterusan `omniroute_qdrant_data` |
+| `qdrant`     | `qdrant/qdrant:v1.20.4` | `6333` HTTP | indeks HNSW ; volum berterusan `omniroute-qdrant-data` |
 
 **Pengaktifan:** flip `qdrantEnabled = true` dalam Tetapan UI** atau** tetapkan `QDRANT_HOST=qdrant` env. Lihat [`src/lib/memory/qdrant.ts:60`](../../src/lib/memory/qdrant.ts) untuk peraturan keutamaan (jadual tetapan → env var → lalai).
 
@@ -55,7 +55,7 @@ Kedua-dua profil ini ialah **pilihan peluasan skala untuk penggunaan yang mencap
 | ------------ | --------------------------------- | --------- | ------------------------------------------------------------------------------- |
 | `bifrost`    | `ghcr.io/maximhq/bifrost:v1.6.11` | `8080`    | Penghala Tier-1 berasaskan pergi; volum log berterusan `omniroute_bifrost_logs` |
 
-**Pengaktifan:** tetapkan `BIFROST_BASE_URL=http://bifrost:8080` dalam `.env.example`. Laluan proksi kereta sampingan sedia ada di [`src/app/api/v1/relay/chat/completions/bifrost/route.ts`](../../src/app/api/v1/relay/chat/completions/bifrost/route.ts) (ditambah dalam PR #4381) akan mengambilnya secara automatik.
+**Pengaktifan:** tetapkan `BIFROST_BASE_URL=http://bifrost:8080` dalam `.env.example`. Laluan proksi kereta sisi sedia ada di [`src/app/api/v1/relay/chat/completions/bifrost/route.ts`](../../src/app/api/v1/relay/chat/completions/bifrost/route.ts) (ditambah dalam PR #4381) akan mengambilnya secara automatik.
 
 **Env vars:** `BIFROST_BASE_URL`, `BIFROST_API_KEY`, `BIFROST_STREAMING_ENABLED`, `BIFROST_TIMEOUT_MS` (lihat baris `.env.example` 1685-1695).
 

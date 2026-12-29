@@ -35,7 +35,7 @@ server (decrypt + validate config, reconcile cursor)
 
 Kiekviena paskirties vieta, vykdoma mazge, pradeda atskirą trumpalaikį OS antrinį procesą (`child_process` su IPC, o ne `worker_threads`). Turinys nuskaito, naudingoji apkrova JSON parsing/serialization, paskirties `prepare()` ir paskirties tinklas I/O veikia ten, o ne serverio įvykių cikle. Tik konfigūracijos ir nedidelio progreso pranešimai kerta IPC; eksportuoti įrašai niekada negrįžta į serverį. „Cron“ užduotis ir „Vykdyti dabar“ maršrutas išlaiko tą patį viešą rezultatą ir sutapimo apsaugą.
 
-Vaikas atidaro serverio išspręstą `DATA_DIR/storage.sqlite` tik skaitomą naudodamas `node:sqlite`, su `busy_timeout=5000` ir `query_only=ON`. Jis neimportuoja DB singleton ir neatlieka perkėlimo, atsarginių kopijų ar SQLite atnaujinimų. Missing/corrupt artefaktų buhalterija (įskaitant sugadintą artefaktą UPDATE) lieka tik prietaisų skydelio išsamios informacijos kelyje. Abu kelius dalijasi grynas detalių sprendimas; eksportas naudoja asinchroninį failų sistemos nuskaitymą ir tą patį artefaktą → legacy inline → legacy disk → none rezoliucijos tvarka. Vykdant momentines nuotraukas, kai vaikas atidaro skaitytuvą, didžiausia įterpimo eilutė; vėlesni įdėklai laukia kito paleidimo. Tai yra įterpimo riba, o ne ilgalaikė SQLite operacija: WAL rašikliai ir kontroliniai taškai lieka laisvi tinklo laukimo metu. Updates/deletions esamų eilučių nėra užšaldytos prie šios ribos.
+Vaikas atidaro serverio išspręstą `DATA_DIR/storage.sqlite` tik skaitomą naudodamas `node:sqlite`, su `busy_timeout=5000` ir `query_only=ON`. Jis neimportuoja DB singleton ir nevykdo perkėlimo, atsarginių kopijų ar SQLite atnaujinimų. Missing/corrupt artefaktų buhalterija (įskaitant sugadintą artefaktą UPDATE) lieka tik prietaisų skydelio išsamios informacijos kelyje. Abu kelius dalijasi grynas detalių sprendimas; eksportas naudoja asinchroninį failų sistemos nuskaitymą ir tą patį artefaktą → legacy inline → legacy disk → none rezoliucijos tvarka. Vykdant momentines nuotraukas, kai vaikas atidaro skaitytuvą, didžiausia įterpimo eilutė; vėlesni įdėklai laukia kito paleidimo. Tai yra įterpimo riba, o ne ilgalaikė SQLite operacija: WAL rašikliai ir kontroliniai taškai lieka laisvi tinklo laukimo metu. Updates/deletions esamų eilučių nėra užšaldytos prie šios ribos.
 
 Po kiekvienos priimtos partijos vaikas laukia patvirtinimo. Serveris pirmiausia išlaiko žymeklį su `advanceLogExportCursor`, tada siunčia `ack`; jokia kita partija neprasideda prieš tai. Siuntimo nesėkmė, strigtis arba skirtasis laikas įrašo nesėkmę neperkėlus šios partijos. Anksčiau pripažintos partijos lieka įsipareigojusios; daugiausia galima pakartotinai išsiųsti vieną nepatvirtintą siuntą. Sėkmė fiksuojama tik po `done` ir švaraus vaiko išėjimo. Gedimai nutraukia vaiko funkciją SIGTERM, po 500 ms didėja iki SIGKILL, o bėgikas laukia proceso uždarymo.
 
@@ -54,7 +54,7 @@ Kai `includeBodies` įjungtas, pirmenybę teikite minutės ritmui, pvz., `OMNIRO
 
 ### Naudingi kroviniai (raginimai ir užbaigimai)
 
-Pagal numatytuosius nustatymus eksportuojant yra tik suvestinės laukai žurnalai** sąrašą** rodo. Įsijungia** Eksportuokite raginimus ir atsakymus** (`includeBodies`) papildomai siunčia ką Rąstai** detalė** kiekvienam skambučiui rodoma sritis:
+Pagal numatytuosius nustatymus eksportuojant yra tik suvestinės laukai žurnalai** sąrašą** rodo. Įsijungia** Eksportuoti raginimus ir atsakymus** (`includeBodies`) papildomai siunčia ką Rąstai** detalė** kiekvienam skambučiui rodoma sritis:
 
 | Laukas                           | Kas jame telpa                                                                     |
 | -------------------------------- | ---------------------------------------------------------------------------------- |
@@ -68,7 +68,11 @@ Pagal numatytuosius nustatymus eksportuojant yra tik suvestinės laukai žurnala
 | `pipeline_error`                 | Dujotiekio lygio klaidos informacija dėl nepavykusio skambučio                     |
 | `bodies_truncated`               | Tiesa, kai bet kuris aukščiau esantis laukas pasiekia `maxBodyBytes`               |
 
-Tai greitas turinys, taip ir yra** išjungtas pagal numatytuosius nustatymus** ir sąmoningai pasirinkta pagal paskirties vietą. Tai, ką rodo prietaisų skydelis, nes eksportas ir `getCallLogById` dalijasi detalių raiška: naudingi kroviniai jau yra išvalyti iš PII ir slaptai redaguoti juos parašius, o skambinant naudojant `noLog` API raktą naudingos apkrovos nėra išsaugomos, todėl nėra ką eksportuoti.
+Tai greitas turinys, taip ir yra** išjungtas pagal numatytuosius nustatymus** ir sąmoningai pasirinkta pagal paskirties vietą. Prietaisų skydelyje rodoma, kas pristatoma, nes eksportas ir `getCallLogById` dalijasi detalių skyra. Redagavimas įvyksta, kai skambutis registruojamas, o ne tada, kai jis eksportuojamas:
+
+- **Kredencialai:** laukai, tokie kaip `api_key`, `authorization` ir `password` saugomi kaip `[REDACTED]`. Raktas, įklijuotas į raginimą, yra tekstas, o ne laukas, todėl jis išsaugomas įvestas.
+- **Asmens duomenys:** saugomi kaip gauti pagal numatytuosius nustatymus. Kai `PII_RESPONSE_SANITIZATION` įjungtas, `redact` (numatytasis režimas) arba `block` režimas, pasirinktos rūšys** Prietaisų skydelio → nustatymai → sauga → PII maskavimas** yra užmaskuoti prašymuose ir atsakymuose. Vien `PII_REDACTION_ENABLED` neužtenka: jis užmaskuoja tiekėjui išsiųstą užklausą, o užklausa, kurią išsiuntė klientas, ir atsakymai išsaugomi kaip gauti. Vėliavos įjungimas nepakeičia jau užregistruotų skambučių.
+- **Neprisijungti raktai:** skambinant su `noLog` API raktu išvis nelaikomas krovinys, todėl nėra ką eksportuoti.
 
 Naudingi kroviniai nuskaitomi kiekvienoje eilutėje iš failų sistemos artefakto, todėl hidratacija vykdoma tik tose paskirties vietose, kurios to paprašė. Trūkstamas arba sugadintas objektas eksportuoja savo suvestinę su nulinėmis naudingosiomis apkrovomis, o ne sugenda paketą ir perkelia žymeklį.
 

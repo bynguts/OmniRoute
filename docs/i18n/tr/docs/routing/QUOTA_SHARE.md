@@ -393,7 +393,7 @@ resolveComboTargets / handleSingleModel
   → executor.execute()
 ```
 
-**Arızada açılma** : eğer `enforceQuotaShare` atarsa, isteğe bir `pino.warn` günlüğü ile izin verilir. Bu, kota motoru hatasının tüm trafiği engellemesini önler.
+**Arızada açılma** : `enforceQuotaShare` atarsa, `pino.warn` günlüğüyle isteğe izin verilir. Bu, kota motoru hatasının tüm trafiği engellemesini önler.
 
 **Kapasite geri döndüğünde.** Anahtar payının veya havuz tavanının reddedilmesi, her iki ödünç alma modunda da iki cümleden biriyle biter:
 
@@ -402,7 +402,7 @@ resolveComboTargets / handleSingleModel
 
 `<time>` UTC içindeki bir ISO 8601 anlıktır. Bu durumda ret `Retry-After` taşır: o ana kadar geçen tüm saniye artı bir. Bu kadar uzun süre bekleyen bir istemci, o andan en fazla bir saniye sonra yeniden deneme yapar. Anın bilinmediği durumlarda ret ne cümleyi ne de başlığı taşır. Mutlak bir tavan reddi ikisini de taşımaz. Genel kod `quota_share_blocked` kalır.
 
-Paylaşımın reddedilmesi paylaşılan bağlantıyı etkilemez. Bekleme süresi yok, model kilidi yok ve sağlayıcı kesici arızası yok ve havuzun diğer anahtarlarına hizmet verilmeye devam ediliyor. Bir kombodaki her hedef kendi payına düşen anahtarı reddettiğinde kombo beklemeden 429'a cevap verir. Cevabı `Retry-After` olarak ipucunu taşıyor. Gömme yolu, reddini aynı cümleyle sonlandırır ve hiçbir `Retry-After` göndermez.
+Paylaşımın reddedilmesi paylaşılan bağlantıyı etkilemez. Bekleme süresi yok, model kilidi yok ve sağlayıcı kesici arızası yok ve havuzun diğer anahtarlarına hizmet verilmeye devam ediliyor. Bir kombodaki her hedef kendi payına düşen anahtarı reddettiğinde kombo beklemeden 429'a cevap verir. Cevabı `Retry-After` olarak ipucunu taşıyor. Daha önce hiçbir sağlayıcı aranmadığında `maxGlobalAttempts` ret sayılmaz. Daha sonra kombo, iki istisna dışında, isteğin geri kalanı için aynı bağlantıya sabitlenmiş diğer hedefleri atlar: bir model başlığı yalnızca bir modeli reddeder ve `fallbackOnlyOnQuotaExhaustion` bir hedef hala sorulur çünkü kendi reddi komboyu durdurabilir. Gömme yolu, reddini aynı cümleyle sonlandırır ve hiçbir `Retry-After` göndermez.
 
 ### POST kancası (tüketim rekoru)
 
@@ -437,17 +437,16 @@ Ceza, diğer tüm puanlama faktörlerinden sonra uygulanır. Doymuş bir anahtar
 
 Bileşenler (tümü `src/app/(dashboard)/dashboard/costs/quota-share/`):
 
-| Bileşen                | Amaç                                                                               |
-| ---------------------- | ---------------------------------------------------------------------------------- |
-| `QuotaConceptCard`     | Yeni kullanıcılara kota paylaşımını açıklayan tanıtım kartı                        |
-| `CreatePoolModal`      | Yeni bir kota havuzu oluşturun (bağlantı + adı + başlangıç tahsisleri)             |
-| `PoolCard`             | Havuz başına özet: ad, bağlantı, tahsis sayısı                                     |
-| `DimensionBar`         | Boyut başına yığılmış çubuk: her anahtarın payı + global kullanımı                 |
-| `AllocationTable`      | Tüketilen, adil paylaşım, deficit/surplus, borçlanma bayrağı içeren tablo          |
-| `BurnRateChart`        | EMA yanma hızı çizgi grafiği ( `dynamic()` aracılığıyla tembel Recharts)           |
-| `EditAllocationsModal` | Bir havuz için tahsis ağırlıklarını, sınırlarını ve politikalarını düzenleme       |
-| `BorrowModeField`      | Sihirbazdaki ödünç alma modu seçici (`saturation` veya `consent`)                  |
-| `LendingBadge`         | Yalnızca `consent` havuzlarında ödünç veren bir anahtar üzerinde salt okunur rozet |
+| Bileşen            | Amaç                                                                               |
+| ------------------ | ---------------------------------------------------------------------------------- |
+| `QuotaConceptCard` | Yeni kullanıcılara kota paylaşımını açıklayan tanıtım kartı                        |
+| `PoolWizard`       | Havuz oluşturun veya düzenleyin: hesap, plan limitleri, anahtarlar ve tahsisler    |
+| `PoolCard`         | Havuz başına özet: ad, bağlantı, tahsis sayısı                                     |
+| `DimensionBar`     | Boyut başına yığılmış çubuk: her anahtarın payı + global kullanımı                 |
+| `AllocationTable`  | Tüketilen, adil paylaşım, deficit/surplus, borçlanma bayrağı içeren tablo          |
+| `BurnRateChart`    | EMA yanma hızı çizgi grafiği ( `dynamic()` aracılığıyla tembel Recharts)           |
+| `BorrowModeField`  | Sihirbazdaki ödünç alma modu seçici (`saturation` veya `consent`)                  |
+| `LendingBadge`     | Yalnızca `consent` havuzlarında ödünç veren bir anahtar üzerinde salt okunur rozet |
 
 Borç verme rozeti, belirtilen bölgeyle birlikte UTC cinsinden yüzdeyi ve ayarlandığında son tarihi gösterir. Kullanım anlık görüntüsünün son tarihini değerlendirir. Süresi dolmuş veya okunamayan bir son tarih `lending expired` olarak gösterilir.
 
@@ -457,13 +456,13 @@ Sayfa kancaları:
 - `usePoolUsage` — talep üzerine `GET /api/quota/pools/[id]/usage` getirir.
 - `useLocalStoragePoolMigration` — eski LS verilerini taşımak için bağlantı sırasında bir kez çalışır.
 
-Havuz sihirbazının anahtar adımında bir `Show usage by member to key holders` kutusu bulunur. Havuzun `memberBreakdown` seçeneğini ayarlar (bkz. [Üye kullanımı](#member-usage) ). Bunun altında sihirbaz, hangi anahtarın kullanıldığını bilen birinin bir çubuğu o anahtarla eşleştirebileceği konusunda uyarıyor. Kutu işaretlendiğinde, adım üçten az veya 20'den fazla anahtarı listelediğinde çubuklar gizli kaldığından bunu belirtir. Adımdaki anahtarları sayar ve hangisinin istekte bulunabileceğini söyleyemez.
+Havuz sihirbazının anahtarlar adımında bir `Show usage by member to key holders` kutusu bulunur. Havuzun `memberBreakdown` seçeneğini ayarlar (bkz. [Üye kullanımı](#member-usage) ). Bunun altında sihirbaz, hangi anahtarın kullanıldığını bilen birinin bir çubuğu o anahtarla eşleştirebileceği konusunda uyarıyor. Kutu işaretlendiğinde, adım üçten az veya 20'den fazla anahtarı listelediğinde çubuklar gizli kaldığından bunu belirtir. Adımdaki anahtarları sayar ve hangisinin istekte bulunabileceğini söyleyemez.
 
-### `/dashboard/costs/quota-share/plans` — Sağlayıcı planı yapılandırması
+### Sağlayıcı planı yapılandırması
 
-- `ProviderPlanConfigClient.tsx`: bir sağlayıcı seçmek, çözümlenen planı görüntülemek (katalogdan otomatik veya manuel geçersiz kılma) ve boyutları düzenlemek için açılır menü.
+- Havuz sihirbazının ikinci adımı, havuzun ilk bağlantısının plan boyutlarını düzenler.
 - Değişiklikler `PUT /api/quota/plans/[connectionId]` yazılır.
-- Silme işlemi kataloğa veya boş plana geri döner.
+- aynı yoldaki `DELETE` kataloğa veya boş bir plana geri döner.
 
 ---
 

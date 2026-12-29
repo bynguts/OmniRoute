@@ -55,7 +55,7 @@ Search Tools Studio გარდაქმნის `/dashboard/search-tools`-ს
 - გაგზავნეთ → fetch → render `ScrapeResult.tsx`.
 - `ScrapeResult` ახდენს მარკდაუნის გადახედვისას + raw გადართვას.
 - ქუდი: თუ საპასუხო ორგანო >** 256 KB** , UI აჩვენებს `(truncated, view raw)` და იხსნება ნედლი მონაკოს მოდალში (D21).
-- მეტამონაცემების პანელი: პროვაიდერი (firecrawl/jina-reader/tavily-search/tinyfish/nimble-search/anysearch-search/parallel-search/keenable-search), შეყოვნება, ღირებულება, პასუხის ზომა, ბმულების რაოდენობა.
+- მეტამონაცემების პანელი: პროვაიდერი (ერთ-ერთი `WEB_FETCH_PROVIDERS` `open-sse/config/webFetchProviders.ts` ში), შეყოვნება, ღირებულება, პასუხის ზომა, ბმულების რაოდენობა.
 - იყენებს `useScrapeFetch.ts` hook-ს.
 
 ### შედარება ჩანართი
@@ -104,7 +104,7 @@ Search Tools Studio გარდაქმნის `/dashboard/search-tools`-ს
 
 ### DeepSeek ძიება და მიღება
 
-The**DeepSeek ძებნა** ბარათი ეკუთვნის ქვეშ** მოძებნეთ პროვაიდერები** `/dashboard/providers` ზე, როგორც ძიების, ასევე Fetch-ის შესაძლებლობებით. ის იყენებს დამოუკიდებელ DeepSeek ინსტრუმენტებს APIs, DeepSeek ჩატის მოდელისგან დამოუკიდებლად. დაამატეთ DeepSeek API კლავიატურა `deepseek-search` ს, ან მიეცით საშუალება ძიების და მიღების მარშრუტებს ხელახლა გამოიყენონ აქტიური `deepseek` ჩეთის კავშირი. API-გასაღების კავშირის შეზღუდვები კვლავ ვრცელდება ამ სარეზერვო ასლისთვის.
+The**DeepSeek ძიება** ბარათი ეკუთვნის ქვეშ** მოძებნეთ პროვაიდერები** `/dashboard/providers` ზე, როგორც ძიების, ასევე Fetch-ის შესაძლებლობებით. ის იყენებს დამოუკიდებელ DeepSeek ინსტრუმენტებს APIs, DeepSeek ჩატის მოდელისგან დამოუკიდებლად. დაამატეთ DeepSeek API კლავიატურა `deepseek-search` ს, ან მიეცით საშუალება ძიების და მიღების მარშრუტებს ხელახლა გამოიყენონ აქტიური `deepseek` ჩეთის კავშირი. API-გასაღების კავშირის შეზღუდვები კვლავ ვრცელდება ამ სარეზერვო ასლისთვის.
 
 `POST /v1/search` იყენებს DeepSeek ძიებას მხოლოდ მაშინ, როდესაც მოთხოვნა ასახელებს მას. მოთხოვნა `provider` გარეშე განაგრძობს არჩევანს სხვა საძიებო პროვაიდერებს შორის, მაშინაც კი, როდესაც DeepSeek კავშირი აქტიურია.
 
@@ -118,7 +118,7 @@ The**DeepSeek ძებნა** ბარათი ეკუთვნის ქ�
 
 `ProviderCatalog.tsx` ასახავს პროვაიდერების სრულ სიას `GET /api/search/providers` დან (გაფართოებულია F4-ში, რათა შეიცავდეს მიწოდების პროვაიდერებს):
 
-| `kind` | `"search"` (24 პროვაიდერი) ან `"fetch"` (firecrawl, jina-reader, tavily-search, tinyfish, nimble-search, anysearch-search, პარალელური ძიება, საძიებო ძიება) |
+| `kind` | `"search"` (`SEARCH_PROVIDERS` `open-sse/config/searchRegistry.ts` ში) ან `"fetch"` (`WEB_FETCH_PROVIDERS` `open-sse/config/webFetchProviders.ts` ში) |
 
 სტატუსი არის** მიღებული მოთხოვნის დროს** იმის შემოწმებით, არსებობს თუ არა სერთიფიკატები და არის თუ არა ყველა კლავიშის გაგრილება.
 
@@ -142,7 +142,7 @@ API-გასაღების ადგილმჭერი ყოველ�
 
 `src/app/api/search/providers/route.ts` გაფართოვდა:
 
-- ჩართეთ ყველა fetch პროვაიდერი (`firecrawl`, `jina-reader`, `tavily-search`, `tinyfish`, `nimble-search`, `anysearch-search`, `parallel-search`, `keenable-search`) მასივში.
+- ჩართეთ ყველა fetch პროვაიდერი (`WEB_FETCH_PROVIDERS` in `open-sse/config/webFetchProviders.ts`) მასივში.
 - დაამატეთ `kind: "search" | "fetch"` ყველა ნივთს.
 - დაამატეთ `status: "configured" | "missing" | "rate_limited"` რომელიც მიღებულია პირდაპირი რწმუნების მდგომარეობიდან.
 - უცვლელად შეინარჩუნეთ ჩამორჩენილი თავსებადობა — არსებული ველები (`id`, `name` და ა.შ.).

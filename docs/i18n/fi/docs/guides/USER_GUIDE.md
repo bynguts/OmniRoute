@@ -14,20 +14,20 @@ Kattava opas palveluntarjoajien määrittämiseen, yhdistelmien luomiseen, CLI-t
 
 - [Hinnoittelu yhdellä silmäyksellä](#-pricing-at-a-glance)
 - [Käyttötapaukset](#-use-cases)
-- [Palveluntarjoajan määritys](#-provider-setup)
-- [CLI-integraatio](#-cli-integration)
+- [Palveluntarjoajan asetukset](#-provider-setup)
+- [CLI integraatio](#-cli-integration)
 - [Käyttöönotto](#-deployment)
 - [Saatavilla olevat mallit](#-available-models)
-- [Edistyneet ominaisuudet](#-advanced-features)
-- [Automaattinen reititys (ei määrityksiä)](#-auto-routing-zero-config)
-- [MCP- ja A2A-integraatio](#-mcp--a2a-integration)
+- [Lisäominaisuudet](#-advanced-features)
+- [Automaattinen reititys (Zero-config)](#-auto-routing-zero-config)
+- [MCP & A2A -integraatio](#-mcp--a2a-integration)
 - [Taitojärjestelmä](#-skills-system)
 - [Muistijärjestelmä](#-memory-system)
-- [Webhookit](#-webhooks)
-- [Pilviagentit](#-cloud-agents)
-- [Ohjelmallinen hallinta](#-programmatic-management)
+- [Webhooks](#-webhooks)
+- [Pilviagentit](#️-cloud-agents)
+- [Ohjelmallinen hallinta](#️-programmatic-management)
 - [Sisäinen CLI](#-internal-cli)
-- [Työpöytäsovellus (Electron)](#-desktop-application-electron)
+- [Työpöytäsovellus (Electron)](#️-desktop-application-electron)
 
 ---
 
@@ -381,7 +381,7 @@ omniroute
 omniroute --port 3000
 ```
 
-CLI lataa `.env` automaattisesti `~/.omniroute/.env` tai `./.env`. Työhakemiston `./.env` voi asettaa vain lyhyen sallittujen näppäinluettelon (`REQUIRE_API_KEY`, locale, aikavyöhyke ja väriasetukset, ei portit); laita kaikki muu `~/.omniroute/.env`. Katso [CLI julkaisusopimukset](CLI-LAUNCH-CONTRACTS.md#working-directory-env).
+CLI lataa `.env` automaattisesti `~/.omniroute/.env` tai `./.env`. Työhakemiston `./.env` voi asettaa vain lyhyen sallittujen näppäinluettelon (`REQUIRE_API_KEY`, locale, aikavyöhyke ja väriasetukset, ei portit); laita kaikki muu `~/.omniroute/.env`. Katso [CLI käynnistyssopimukset](CLI-LAUNCH-CONTRACTS.md#working-directory-env).
 
 ### Lokerotila
 
@@ -534,60 +534,60 @@ export npm_config_fund=false
 export npm_config_audit=false
 
 do_build() {
-	# Determine target CPU arch for node-gyp
-	local _gyp_arch
-	case "$XBPS_TARGET_MACHINE" in
-		aarch64*) _gyp_arch=arm64 ;;
-		armv7*|armv6*) _gyp_arch=arm ;;
-		i686*) _gyp_arch=ia32 ;;
-		*) _gyp_arch=x64 ;;
-	esac
+  # Determine target CPU arch for node-gyp
+  local _gyp_arch
+  case "$XBPS_TARGET_MACHINE" in
+    aarch64*) _gyp_arch=arm64 ;;
+    armv7*|armv6*) _gyp_arch=arm ;;
+    i686*) _gyp_arch=ia32 ;;
+    *) _gyp_arch=x64 ;;
+  esac
 
-	# 1) Install all deps – skip scripts
-	NODE_ENV=development npm ci --ignore-scripts
+  # 1) Install all deps – skip scripts
+  NODE_ENV=development npm ci --ignore-scripts
 
-	# 2) Build the Next.js standalone bundle
-	npm run build
+  # 2) Build the Next.js standalone bundle
+  npm run build
 
-	# 3) Copy static assets into standalone
-	cp -r .next/static .next/standalone/.next/static
-	[ -d public ] && cp -r public .next/standalone/public || true
+  # 3) Copy static assets into standalone
+  cp -r .next/static .next/standalone/.next/static
+  [ -d public ] && cp -r public .next/standalone/public || true
 
-	# 4) Compile better-sqlite3 native binding
-	local _node_gyp=/usr/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
-	(cd node_modules/better-sqlite3 && node "$_node_gyp" rebuild --arch="$_gyp_arch")
+  # 4) Compile better-sqlite3 native binding
+  local _node_gyp=/usr/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
+  (cd node_modules/better-sqlite3 && node "$_node_gyp" rebuild --arch="$_gyp_arch")
 
-	# 5) Place the compiled binding into the standalone bundle
-	local _bs3_release=.next/standalone/node_modules/better-sqlite3/build/Release
-	mkdir -p "$_bs3_release"
-	cp node_modules/better-sqlite3/build/Release/better_sqlite3.node "$_bs3_release/"
+  # 5) Place the compiled binding into the standalone bundle
+  local _bs3_release=.next/standalone/node_modules/better-sqlite3/build/Release
+  mkdir -p "$_bs3_release"
+  cp node_modules/better-sqlite3/build/Release/better_sqlite3.node "$_bs3_release/"
 
-	# 6) Remove arch-specific sharp bundles
-	rm -rf .next/standalone/node_modules/@img
+  # 6) Remove arch-specific sharp bundles
+  rm -rf .next/standalone/node_modules/@img
 
-	# 7) Copy pino runtime deps omitted by Next.js static analysis:
-	for _mod in pino-abstract-transport split2 process-warning; do
-		cp -r "node_modules/$_mod" .next/standalone/node_modules/
-	done
+  # 7) Copy pino runtime deps omitted by Next.js static analysis:
+  for _mod in pino-abstract-transport split2 process-warning; do
+    cp -r "node_modules/$_mod" .next/standalone/node_modules/
+  done
 }
 
 do_check() {
-	npm run test:unit
+  npm run test:unit
 }
 
 do_install() {
-	vmkdir usr/lib/omniroute/.next
-	vcopy .next/standalone/. usr/lib/omniroute/.next/standalone
+  vmkdir usr/lib/omniroute/.next
+  vcopy .next/standalone/. usr/lib/omniroute/.next/standalone
 
-	# Prevent removal of empty Next.js app router dirs by the post-install hook
-	for _d in \
-		.next/standalone/.next/server/app/dashboard \
-		.next/standalone/.next/server/app/dashboard/settings \
-		.next/standalone/.next/server/app/dashboard/providers; do
-		touch "${DESTDIR}/usr/lib/omniroute/${_d}/.keep"
-	done
+  # Prevent removal of empty Next.js app router dirs by the post-install hook
+  for _d in \
+    .next/standalone/.next/server/app/dashboard \
+    .next/standalone/.next/server/app/dashboard/settings \
+    .next/standalone/.next/server/app/dashboard/providers; do
+    touch "${DESTDIR}/usr/lib/omniroute/${_d}/.keep"
+  done
 
-	cat > "${WRKDIR}/omniroute" <<'EOF'
+  cat > "${WRKDIR}/omniroute" <<'EOF'
 #!/bin/sh
 export PORT="${PORT:-20128}"
 export DATA_DIR="${DATA_DIR:-${XDG_DATA_HOME:-${HOME}/.local/share}/omniroute}"
@@ -595,11 +595,11 @@ export APP_LOG_TO_FILE="${APP_LOG_TO_FILE:-false}"
 mkdir -p "${DATA_DIR}"
 exec node /usr/lib/omniroute/.next/standalone/server.js "$@"
 EOF
-	vbin "${WRKDIR}/omniroute"
+  vbin "${WRKDIR}/omniroute"
 }
 
 post_install() {
-	vlicense LICENSE
+  vlicense LICENSE
 }
 ```
 
@@ -642,9 +642,9 @@ Täydellinen ympäristömuuttujaviittaus on kohdassa [README](../README.md).
 
 > Alla oleva luettelo on kuratoitu `open-sse/config/providerRegistry.ts` :sta v3.8.0:lle. Pilviluettelot (Gemini, OpenRouter jne.) synkronoidaan dynaamisesti — koko live-luettelon avaamiseksi** Dashboard → Providers → [provider] → Saatavilla olevat mallit** tai soita `GET /api/models/catalog`.
 >
-> Jos palveluntarjoajan sisäänrakennettu luettelo on ajautunut, käytä** Tuo / mallit** tällä sivulla (tai ota käyttöön** Automaattinen synkronointi** ) hakeaksesi live-upstream-luettelon. Tämä varmistettiin versiossa 3.8.50 LLM7.io (`gemini-3.1-flash-lite`) ja UncloseAI (`solidrust/Hermes-3-Llama-3.1-8B-AWQ`); Pölytysten anonyymi pääsy pysyi ylävirtaan rajoitettuna saman testikierroksen aikana.
+> Jos palveluntarjoajan sisäänrakennettu luettelo on ajautunut, käytä** Tuo /models** tällä sivulla (tai ota käyttöön** Automaattinen synkronointi** ) hakeaksesi live-upstream-luettelon. Tämä varmistettiin versiossa 3.8.50 LLM7.io (`gemini-3.1-flash-lite`) ja UncloseAI (`solidrust/Hermes-3-Llama-3.1-8B-AWQ`); Pölytysten anonyymi pääsy pysyi ylävirtaan rajoitettuna saman testikierroksen aikana.
 
-**Claude -koodi (`cc/`)** — Pro/Max OAuth: `cc/claude-opus-4-8`, `cc/claude-opus-4-7`, `cc/claude-opus-4-6`, `cc/claude-opus-4-5-20251101`, `cc/claude-sonnet-4-6`, `cc/claude-sonnet-4-5-20250929`, `cc/claude-haiku-4-5-20251001`
+**Claude koodi (`cc/`)** — Pro/Max OAuth: `cc/claude-opus-4-8`, `cc/claude-opus-4-7`, `cc/claude-opus-4-6`, `cc/claude-opus-4-5-20251101`, `cc/claude-sonnet-4-6`, `cc/claude-sonnet-4-5-20250929`, `cc/claude-haiku-4-5-20251001`
 
 **Codex (`cx/`)** — Plus/Pro OAuth: `cx/gpt-5.5` (+ -työtasot: `gpt-5.5-xhigh`, `gpt-5.5-high`, `gpt-5.5-medium`, `gpt-5.5-low`), `cx/gpt-5.4`, `cx/gpt-5.4-mini`, `cx/gpt-5.3-codex`, `cx/gpt-5.3-codex-spark`
 
@@ -684,9 +684,9 @@ Täydellinen ympäristömuuttujaviittaus on kohdassa [README](../README.md).
 
 **Ollama Cloud (`ollama-cloud/`)** : `ollama-cloud/deepseek-v4-pro`, `ollama-cloud/deepseek-v4-flash`, `ollama-cloud/kimi-k2.6`, `ollama-cloud/glm-5.1`, `ollama-cloud/minimax-m2.7`, `ollama-cloud/gemma4:31b`, `ollama-cloud/qwen3.5:397b`
 
-**Gemini (Google Cloud `gemini/`)** : Synkronoitu livenä API -näppäimellä Google — ei staattista luetteloa. Liitä avain sisään** Kojelaudan → palveluntarjoajat** käytä sitten** Saatavilla olevat mallit** tuodaksesi nykyisen luettelon (esim. `gemini/gemini-3-pro`, `gemini/gemini-3-flash`).
+**Gemini (Google Cloud `gemini/`)** : Synkronoitu livenä API -näppäimellä Google — stä, ei staattista luetteloa. Liitä avain sisään** Kojelaudan → palveluntarjoajat** käytä sitten** Saatavilla olevat mallit** tuodaksesi nykyisen luettelon (esim. `gemini/gemini-3-pro`, `gemini/gemini-3-flash`).
 
-#### Vertex AI sovelluksen oletustunnistetiedoilla
+### Vertex AI sovelluksen oletustunnistetiedoilla
 
 ADC on oletuksena pois päältä. Aseta `OMNIROUTE_VERTEX_ADC=true` ensin palvelimelle: se antaa avaimeton Vertex-yhteyden käyttää OmniRoute isännän omaa Google Cloud -identiteettiä.
 
@@ -731,7 +731,7 @@ Tai käytä Dashboardia:** Palveluntarjoajat → [Provider] → Mukautetut malli
 
 Huomautuksia:
 
-- OpenRouter ja OpenAI/Anthropic-compatible -palveluntarjoajia hallitaan** Saatavilla olevat mallit** vain. Manuaalinen lisääminen, tuonti ja automaattinen synkronointi ovat kaikki samassa käytettävissä olevien mallien luettelossa, joten näille tarjoajille ei ole erillistä mukautetut mallit -osiota.
+- OpenRouter ja OpenAI/Anthropic-compatible -palveluntarjoajia hallitaan** Saatavilla olevat mallit** vain. Manuaalinen lisääminen, tuonti ja automaattinen synkronointi ovat kaikki samassa käytettävissä olevien mallien luettelossa, joten näille palveluntarjoajille ei ole erillistä mukautetut mallit -osiota.
 - The** Mukautetut mallit** -osio on tarkoitettu palveluntarjoajille, jotka eivät paljasta hallittujen käytettävissä olevien mallien tuontia.
 
 ### Sisäänrakennettu Anthropic mukautetulla Messages-päätepisteellä
@@ -755,7 +755,7 @@ Solmu saa sisäisen tunnuksen muodossa `openai-compatible-<apiType>-<uuid>`; sin
 
 #### Varatut etuliitteet
 
-Etuliite ei voi olla sisäänrakennetun palveluntarjoajan tunnus tai alias (esimerkiksi `openai`, `cf`), eikä eläkkeellä olevan palveluntarjoajan tunnus. Mallinratkaisu tarkistaa sisäänrakennetut tunnukset ja aliakset ennen mukautettuja solmuja, joten jotakin näistä etuliitteistä käyttävä solmu ei koskaan vastaanottaisi liikennettä: `<prefix>/model` siirtyisi sen sijaan sisäänrakennetulle palveluntarjoajalle tai epäonnistuisi sulkeutumaan, jos palveluntarjoaja poistuisi käytöstä. Solmun luominen tai muokkaaminen tällaisella etuliitteellä hylätään seuraavalla:
+Etuliite ei voi olla sisäänrakennetun palveluntarjoajan tunnus tai alias (esim. `openai`, `cf`), eikä eläkkeellä olevan palveluntarjoajan tunnus. Mallinratkaisu tarkistaa sisäänrakennetut tunnukset ja aliakset ennen mukautettuja solmuja, joten jotakin näistä etuliitteistä käyttävä solmu ei koskaan vastaanottaisi liikennettä: `<prefix>/model` siirtyisi sen sijaan sisäänrakennetulle palveluntarjoajalle tai epäonnistuisi sulkeutumaan, jos palveluntarjoaja poistuisi käytöstä. Solmun luominen tai muokkaaminen tällaisella etuliitteellä hylätään seuraavalla:
 
 ```text
 prefix: "<prefix>" is a reserved provider prefix — choose a different prefix (reserved ids/aliases cannot be used for custom nodes because requests like <prefix>/model route to a built-in provider or fail closed when retired)
@@ -769,7 +769,7 @@ Nämä näppäimet menevät yhteyden `providerSpecificData` (esimerkiksi `PUT /a
 
 - `toolNameMaxLength` (kokonaisluku, 1–1024) — OpenAI -keskustelumuotoyhteensopiville yhteyksille, joiden yhdyskäytävä hylkää pitkät työkalujen nimet. Pidemmät nimet lähetetään lyhyinä aliaksina ja palautetaan vastaukseen. OpenAI, Azure OpenAI, Azure AI Foundry, Mistral, NVIDIA, OpenCode Zen/Go ja Muse Code sisältävät jo yli 64 merkin aliastenimiä ilman asetuksia. Yhteysarvo korvaa Azure OpenAI / Azure AI Foundry -oletusasetuksen (tiukemman yhdyskäytävän takana oleva Azure-yhteys) ja asettaa rajan mukautetulle yhteensopivalle solmulle. OpenAI, Mistral, NVIDIA, OpenCode Zen/Go ja Muse Code pitävät rekisterirajoituksensa ja jättävät sen huomiotta.
 - `quotaEndpoint` — yhdyskäytävän quota/credits päätepiste, lue kojelaudan kiintiönauha ja kiintiötietoinen reititys. Toimii sekä OpenAI- että Anthropic-yhteensopivissa liitännöissä; koko muoto on dokumentoitu `open-sse/services/usage/openaiCompatible.ts` ssä.
-- `cache.cacheControlPassthrough`: aseta se arvoon `"openai-format"` pitääksesi asiakkaan `cache_control` merkit OpenAI-muotoisissa pyynnöissä niitä hyväksyville ylävirtaan, kuten LiteLLM tai Anthropic-yhteensopiva välityspalvelin. Se on oletuksena pois päältä. OpenAI-yhteensopivissa liitännöissä se on myös kojelaudassa, kuten** Välimuistin hallinnan läpivienti** Lisää ja Muokkaa yhteyttä -valintaikkunoissa. Se vaihtoehto ei yksinään riitä. Kanssa** Asiakkaan välimuistin hallinta** automaattisessa (oletus) merkit säilytetään vain Claude -koodipyynnöille ja vain silloin, kun yhteys myös asettaa `cache.supportsPromptCaching` arvoksi `true`, kuten alla olevassa esimerkissä. Jos haluat säilyttää ne jokaiselle asiakkaalle, valitse** Säilytä aina** sen sijaan. `PUT` korvaa koko `cache` objektin, joten lähetä molemmat avaimet.
+- `cache.cacheControlPassthrough`: aseta se arvoon `"openai-format"` pitääksesi asiakkaan `cache_control` merkit OpenAI-muotoisissa pyynnöissä niitä hyväksyville ylävirtaan, kuten LiteLLM tai Anthropic-yhteensopiva välityspalvelin. Se on oletuksena pois päältä. OpenAI-yhteensopivissa liitännöissä se on myös kojelaudassa, kuten** Välimuistin hallinnan läpivienti** Lisää ja Muokkaa yhteyttä -valintaikkunoissa. Se vaihtoehto ei yksinään riitä. Kanssa** Asiakkaan välimuistin hallinta** automaattisessa (oletus) merkit säilytetään vain, kun yhteys asettaa myös `cache.supportsPromptCaching` :ksi `true`, kuten alla olevassa esimerkissä. Jos haluat säilyttää ne ilman tätä avainta, jätä läpivienti päälle ja aseta se päälle** Asiakkaan välimuistin hallinta** to** Säilytä aina** . `PUT` korvaa koko `cache` objektin, joten lähetä molemmat avaimet.
 
 ```json
 {
@@ -901,7 +901,7 @@ Määritä kautta** Dashboard → Asetukset → Reititys** . Kojelauta näyttä�
 | strategia                       | Kuvaus                                                                                                                |
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | **Täytä ensin**                 | Käyttää tilejä tärkeysjärjestyksessä — ensisijainen tili käsittelee kaikki pyynnöt, kunnes ne eivät ole käytettävissä |
-| **Round Robin**                 | Käy läpi kaikki tilit määritettävissä olevalla rajoituksella (oletus: 3 puhelua tiliä kohden)                         |
+| **Round Robin**                 | Selaa kaikkien tilien läpi määritettävissä olevalla rajoituksella (oletus: 3 puhelua tiliä kohden)                    |
 | **P2C (Kahden valinnan voima)** | Valitsee 2 satunnaista tiliä ja reitit terveempään — tasapainottaa kuorman terveydestä                                |
 | **Satunnainen**                 | Valitsee satunnaisesti tilin kullekin pyynnölle käyttämällä Fisher-Yates shufflea                                     |
 | **Vähiten käytetty**            | Reitit tilille, jolla on vanhin `lastUsedAt` -aikaleima, jakaa liikenteen tasaisesti                                  |
@@ -916,13 +916,13 @@ Määritä kautta** Dashboard → Asetukset → Reititys** . Kojelauta näyttä�
 - `p2c` (Kahden valinnan voima)
 - `least-used` ja `cost-optimized`
 - `auto` — tulosperusteinen kaikkien ehdokkaiden osalta
-- `lkgp` (Last Known Good Provider) — kiinnittää viimeiseen onnistuneeseen tarjoajaan ja palaa sitten sääntöihin
+- `lkgp` (Last Known Good Provider) — kiinnittää viimeiseen onnistuneeseen palveluntarjoajaan ja palaa sitten sääntöihin
 - `context-optimized` — yrittää ensin mallia, jossa on suurin tunnettu kontekstiikkuna
 - `context-relay` — prioriteettijärjestys sekä yhteysvastuun yhteenveto, kun keskustelu siirtyy toiselle tilille
 
 #### Ulkoinen Sticky Session Header
 
-Ulkoisten istuntojen affiniteettia varten (esimerkiksi Claude Code/Codex -agentit käänteisten välityspalvelinten takana) lähetä:
+Jos haluat ulkoisen istunnon affiniteettia (esimerkiksi Claude Code/Codex -agentit käänteisten välityspalvelinten takana), lähetä:
 
 ```http
 X-Session-Id: your-session-key
@@ -964,9 +964,9 @@ Chain: production-fallback
 
 Tässä on esimerkkejä useiden palveluntarjoajien yhdistämisestä ja niiden välisestä reitityksestä OmniRoute ssa:
 
-#### 1. Koodausagentin yhdistelmä: Huippuluokan päättely ja Cost/Speed Fallback
+#### 1. Koodausagenttiyhdistelmä: Huippuluokan päättely Cost/Speed Fallbackin kanssa
 
-Ihanteellinen koodaaville aineille (OpenCode, Claude Code, Cursor, Cline). Reitit alunperin rajapäättelymalleihin, palaten nopeisiin koodausmalleihin kiintiön loppuun kulumisen tai virheiden vuoksi.
+Ihanteellinen koodaaville aineille (OpenCode, Claude Code, Cursor, Cline). Reitit alunperin rajapäättelymalleihin, palaten nopeisiin koodausmalleihin kiintiöiden loppuun kulumisen tai virheiden vuoksi.
 
 - **Kojelauta** : Combos → Uusi Combo → Nimi: `agent-coding` → Strategia: `Priority`
 - **Mallit** :
@@ -1030,7 +1030,7 @@ OmniRoute toteuttaa toimittajatason joustavuutta viidellä komponentilla:
    - **Minimiaika pyyntöjen välillä** — Pienin ero millisekunteina pyyntöjen välillä
    - **Samanaikaisia pyyntöjä enintään** — Samanaikaisten pyyntöjen enimmäismäärä tiliä kohden
 
-2. **Yhteyden jäähdytys** — Auth-tyyppinen konfiguraatio yhdelle yhteydelle uudelleenyritettävän epäonnistumisen jälkeen:
+2. **Yhteyden jäähdytys** — Auth-tyyppinen konfiguraatio yhdelle yhteydelle uudelleen yritettävissä olevien virheiden jälkeen:
    - **Perusjäähdytys** — Oletusjäähdytysikkuna uudelleen yritettävissä oleville alkuvirran virheille
    - **Käytä Upstream Retry Vinkkejä** — Kunnioita arvovaltaisia `Retry-After` tai nollausvinkkejä, jos niitä on saatavilla
    - **Max peruutusvaiheet** — Suurin eksponentiaalinen perääntymistaso toistuvia vikoja varten
@@ -1039,7 +1039,7 @@ OmniRoute toteuttaa toimittajatason joustavuutta viidellä komponentilla:
    - **Epäonnistumisen kynnys** — Peräkkäiset palveluntarjoajan viat ennen `OPEN` syöttämistä
    - **Nollaa aikakatkaisu** — Aikaikkuna ennen kuin palveluntarjoaja testataan uudelleen
    - **CLOSED** (Terve) — Pyynnöt kulkevat normaalisti
-   - **DEGRADED** — Pyynnöt jatkuvat edelleen, kun kohonneita vikoja seurataan
+   - **DEGRADED** — Pyynnöt jatkuvat, kun kohonneita vikoja seurataan
    - **OPEN** — Provider on tilapäisesti estetty toistuvien vikojen jälkeen
    - **HALF_OPEN** — Testaa, onko palveluntarjoaja palautunut
 
@@ -1143,10 +1143,10 @@ Content-Type: multipart/form-data
 curl -X POST http://localhost:20128/v1/audio/transcriptions \
   -H "Authorization: Bearer your-api-key" \
   -F "file=@audio.mp3" \
-  -F "model=openai/whisper-1"
+  -F "model=openai/gpt-transcribe"
 ```
 
-`deepgram/nova-3` on alkuperäinen Deepgram-reitti ja vaatii Deepgram API -avaimen. Jos vain OpenRouter on määritetty, käytä `openrouter/deepgram/nova-3`.
+Etuliite valitsee palveluntarjoajan. Kun kyseisellä palveluntarjoajalla ei ole avainta, pyyntö lähetetään ensimmäiselle yhdistetylle tarjoajalle, joka listaa saman mallin, joten `deepgram/nova-3` kulkee OpenRouter kautta, jos vain OpenRouter on avain.
 
 **Puhe tekstiksi (transkriptio)** palveluntarjoajat:
 
@@ -1157,6 +1157,10 @@ curl -X POST http://localhost:20128/v1/audio/transcriptions \
 - `nvidia/` (papakoi, kanarialainen)
 - `huggingface/` (kuiskausmuunnelmat)
 - `qwen/`
+- `lemonfox/` (kuiska large-v3)
+- `speechflow/` (lukee äänen englanniksi, ellei pyynnössä mainita kieltä)
+- `voicegain/` (jopa 60 sekuntia ääntä)
+- `google-cloud-speech/` (noin minuutti ääntä, ei MP3)
 
 **Tekstistä puheeksi (`POST /v1/audio/speech`)** palveluntarjoajat:
 
@@ -1174,6 +1178,8 @@ curl -X POST http://localhost:20128/v1/audio/transcriptions \
 - `xiaomi-mimo/`
 - `coqui/`, `tortoise/`
 - `qwen/`
+- `speechify/`, `lemonfox/`, `unreal-speech/`, `rime/`
+- `typecast/`, `camb-ai/`, `smallest-ai/`, `google-cloud-tts/`
 
 Tuetut ääniformaatit transkriptiossa: `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`. TTS tulostusmuodot riippuvat palveluntarjoajasta (mp3, wav, opus, pcm, mulaw).
 
@@ -1190,7 +1196,7 @@ Määritä yhdistelmätasapainotus** Dashboard → Combos → Create/Edit → St
 | **Satunnainen**        | Valitsee satunnaisen mallin yhdistelmästä jokaiselle pyynnölle                         |
 | **Painotettu**         | Reitit suhteellisesti mallikohtaisten painojen perusteella                             |
 | **Vähiten käytetty**   | Reitit malliin, jolla on vähiten viimeaikaisia pyyntöjä (käyttää yhdistelmämittareita) |
-| **Kustannusoptimoitu** | Reitit halvimpaan saatavilla olevaan malliin (käyttää hinnoittelutaulukkoa)            |
+| **Kustannusoptimoitu** | Reitit halvimpaan saatavilla olevaan malliin (käyttää hintataulukkoa)                  |
 
 Yleiset yhdistelmäoletukset voidaan asettaa** Dashboard → Settings → Routing → Combo Oletukset** . Yhdistelmäkohteen aikakatkaisut perivät oletuksena nykyisen pyynnön aikakatkaisun. Käyttää** Tavoitteen aikakatkaisu (sekuntia)** yhdistelmä-oletusasetuksissa tai yksittäisessä yhdistelmässä vain silloin, kun lyhyemmän kohdekohtaisen rajan pitäisi käynnistää nopeampi palautus.
 
@@ -1204,14 +1210,14 @@ Poista käytöstä** Päättelytunnistepuskuri** kun alkupään palveluntarjoaja
 
 Pääsy kautta** Kojelauta → Health** . Reaaliaikainen järjestelmän kunnon yleiskatsaus 6 kortilla:
 
-| Kortti                        | Mitä se näyttää                                                          |
-| ----------------------------- | ------------------------------------------------------------------------ |
-| **Järjestelmän tila**         | Käyttöaika, versio, muistin käyttö, tietohakemisto                       |
-| **Palveluntarjoajan terveys** | Globaalin palveluntarjoajan katkaisijan ajonaikainen tila                |
-| **Rate Limits**               | Aktiiviset yhteyden jäädytykset tiliä kohden jäljellä olevan ajan kanssa |
-| **Aktiiviset lukitukset**     | Aktiiviset mallikohtaiset lukitukset ja väliaikaiset poissulkemiset      |
-| **Allekirjoitusvälimuisti**   | Päällekkäisten välimuistin tilastot (aktiiviset avaimet, osumaprosentti) |
-| **Latenssi-telemetria**       | p50/p95/p99 viiveen yhdistäminen palveluntarjoajaa kohti                 |
+| Kortti                        | Mitä se näyttää                                                                      |
+| ----------------------------- | ------------------------------------------------------------------------------------ |
+| **Järjestelmän tila**         | Käyttöaika, versio, muistin käyttö, tietohakemisto                                   |
+| **Palveluntarjoajan terveys** | Globaalin palveluntarjoajan katkaisijan ajonaikainen tila                            |
+| **Rate Limits**               | Aktiiviset yhteyden jäädytykset tiliä kohden jäljellä olevan ajan kanssa             |
+| **Aktiiviset lukitukset**     | Aktiiviset mallikohtaiset lukitukset ja väliaikaiset poissulkemiset                  |
+| **Allekirjoitusvälimuisti**   | Päällekkäisyyden poistamisen välimuistitilastot (aktiiviset avaimet, osumaprosentti) |
+| **Latenssi-telemetria**       | p50/p95/p99 viiveen yhdistäminen palveluntarjoajaa kohti                             |
 
 **Provinkki:** Terveyssivu päivittyy automaattisesti 10 sekunnin välein. Käytä katkaisijakorttia tunnistaaksesi, millä palveluntarjoajilla on ongelmia.
 
@@ -1248,19 +1254,19 @@ Automaattinen reititin on kuvattu täydellisesti [AUTO-COMBO.md](../routing/AUTO
 
 ---
 
-## 🔌 MCP- ja A2A-integraatio
+## 🔌 MCP & A2A -integraatio
 
-OmniRoute toimii sekä **MCP-palvelimena** (Model Context Protocol) että **A2A-palvelimena** (agenttien välinen JSON-RPC 2.0). Mikä tahansa MCP-yhteensopiva IDE tai agentti-isäntä voi kutsua OmniRouten työkaluja suoraan — ylimääräistä sovitinta ei tarvita.
+OmniRoute on molemmat an**MCP palvelin** (Model Context Protocol) ja an**A2A palvelin** (Agenttien välinen JSON-RPC 2.0). Mikä tahansa MCP-yhteensopiva IDE tai agenttiisäntä voi kutsua OmniRoute työkaluja suoraan — ilman ylimääräistä käärettä.
 
-### MCP-siirtotavat
+### MCP kuljetukset
 
 - **SSE**: `http://localhost:20128/api/mcp/sse`
-- **Suoratoistettava HTTP**: `http://localhost:20128/api/mcp/stream`
-- **stdio**: `omniroute --mcp` (stdio-siirtotapaa suosiville IDE-laajennuksille)
+- **Striimattava HTTP** : `http://localhost:20128/api/mcp/stream`
+- **stdio** : `omniroute --mcp` ( IDE -laajennuksille, jotka suosivat stdioa)
 
-### Claude Desktopin yhdistäminen
+### Yhdistä Claude Desktop
 
-Muokkaa tiedostoa `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) tai vastaavaa tiedostoa Windowsissa/Linuxissa:
+Muokkaa `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) tai vastaavaa Windows/Linux: ssä :
 
 ```json
 {
@@ -1273,13 +1279,13 @@ Muokkaa tiedostoa `~/Library/Application Support/Claude/claude_desktop_config.js
 }
 ```
 
-### Cursorin / Continuen / VS Code MCP:n yhdistäminen
+### Yhdistä Cursor / Jatka / VS Koodi MCP
 
-Käytä SSE-URL-osoitetta `http://localhost:20128/api/mcp/sse` ja Bearer-API-avainta, joka on luotu kohdassa **Koontinäyttö → API-avaimet**.
+Käytä SSE URL `http://localhost:20128/api/mcp/sse` ja Bearer API -avainta, jotka on luotu** Kojelaudan → API avaimet** .
 
-### Käyttöoikeusalueet
+### Soveltamisalat
 
-MCP määrittelee tällä hetkellä 32 nimettyä käyttöoikeusaluetta. Kukin Bearer-avain voidaan rajata tiettyihin käyttöoikeusalueisiin — kattava käyttöoikeusalueiden ja työkalujen luettelo on tiedostossa [MCP-SERVER.md](../frameworks/MCP-SERVER.md), ja JSON-RPC-skeema on tiedostossa [A2A-SERVER.md](../frameworks/A2A-SERVER.md).
+MCP defines named scopes. Each Bearer key can be limited to specific scopes — see [MCP-SERVER.md](../frameworks/MCP-SERVER.md) for the authoritative scope and tool inventory and [A2A-SERVER.md](../frameworks/A2A-SERVER.md) for the JSON-RPC schema.
 
 ---
 

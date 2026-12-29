@@ -28,14 +28,14 @@
 **Коли вмикати:**
 
 - > 1 млн вбудовувань на розгортання (sqlite-vec починає сповільнюватися в масштабі).
-- Розгортання кількох реплік, яке потребує спільного векторного стану в `omniroute-1/2/3`.
+- Розгортання з кількома репліками, яке потребує спільного векторного стану в `omniroute-1/2/3`.
 - У вас уже є зовнішній кластер Qdrant (Qdrant Cloud, on-prem).
 
 **Що він додає:**
 
 | Сервіс   | Зображення              | Порти       | Примітки                                              |
 | -------- | ----------------------- | ----------- | ----------------------------------------------------- |
-| `qdrant` | `qdrant/qdrant:v1.17.1` | `6333` HTTP | індекс HNSW ; постійний обсяг `omniroute_qdrant_data` |
+| `qdrant` | `qdrant/qdrant:v1.20.4` | `6333` HTTP | індекс HNSW ; постійний обсяг `omniroute-qdrant-data` |
 
 **активація:** переверніть `qdrantEnabled = true` в налаштуваннях UI** або** встановити `QDRANT_HOST=qdrant` env. Перегляньте правила пріоритету [`src/lib/memory/qdrant.ts:60`](../../src/lib/memory/qdrant.ts) (таблиця налаштувань → env var → default).
 
@@ -55,7 +55,7 @@
 | --------- | --------------------------------- | ------ | ---------------------------------------------------------------------------------- |
 | `bifrost` | `ghcr.io/maximhq/bifrost:v1.6.11` | `8080` | Маршрутизатор Tier-1 на базі Go; обсяг постійних журналів `omniroute_bifrost_logs` |
 
-**активація:** встановити `BIFROST_BASE_URL=http://bifrost:8080` в `.env.example`. Існуючий побічний проксі-маршрут у [`src/app/api/v1/relay/chat/completions/bifrost/route.ts`](../../src/app/api/v1/relay/chat/completions/bifrost/route.ts) (доданий у PR #4381) підбере це автоматично.
+**активація:** встановити `BIFROST_BASE_URL=http://bifrost:8080` в `.env.example`. Існуючий маршрут проксі-сервера в [`src/app/api/v1/relay/chat/completions/bifrost/route.ts`](../../src/app/api/v1/relay/chat/completions/bifrost/route.ts) (доданий у PR #4381) підбере це автоматично.
 
 **Env vars:** `BIFROST_BASE_URL`, `BIFROST_API_KEY`, `BIFROST_STREAMING_ENABLED`, `BIFROST_TIMEOUT_MS` (див. `.env.example` рядки 1685-1695).
 

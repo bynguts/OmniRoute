@@ -400,9 +400,9 @@ resolveComboTargets / handleSingleModel
 - `percent` venster: `. The <window> window resets at <time>.` De tijd is de reset die de provider meldt.
 - Telbare eenheid: `. Enough <window> usage is expected to clear by <time>.` De tijd is een bovengrens vanuit het schuifvenster, als de sleutel niets anders verzendt.
 
-`<time>` is een ISO 8601-instant in UTC. De weigering draagt dan `Retry-After`: de hele seconden tot dat moment, plus één. Een client die zo lang wacht, probeert het maximaal één seconde na het moment opnieuw. Wanneer het moment niet bekend is, bevat de weigering noch de straf, noch de kop. Een absolute weigering van het plafond houdt geen van beide in. De publieke code blijft `quota_share_blocked`.
+`<time>` is een ISO 8601-instant in UTC. De weigering draagt dan `Retry-After`: de hele seconden tot dat moment, plus één. Een client die zo lang wacht, probeert het maximaal één seconde na het moment opnieuw. Als het moment niet bekend is, bevat de weigering noch de straf, noch de kop. Een absolute weigering van het plafond houdt geen van beide in. De publieke code blijft `quota_share_blocked`.
 
-Een weigering tot delen raakt de gedeelde verbinding niet. Er wordt geen cooldown ingesteld, geen modelvergrendeling en geen storing in de stroomonderbreker van de provider, en de andere sleutels van de pool worden nog steeds bediend. Wanneer elk doelwit van een combo de sleutel voor zijn aandeel weigert, antwoordt de combo 429 zonder te wachten. Het antwoord bevat de hint als `Retry-After`. Het inbeddingspad beëindigt de weigering met dezelfde zin en verzendt geen `Retry-After`.
+Een weigering tot delen raakt de gedeelde verbinding niet. Er wordt geen cooldown ingesteld, geen modelvergrendeling en geen storing in de stroomonderbreker van de provider, en de andere sleutels van de pool worden nog steeds bediend. Wanneer elk doelwit van een combo de sleutel voor zijn aandeel weigert, antwoordt de combo 429 zonder te wachten. Het antwoord bevat de hint als `Retry-After`. Een weigering telt niet mee in `maxGlobalAttempts` wanneer er daarvoor geen aanbieder is gebeld. De combo slaat vervolgens de andere doelen over die aan dezelfde verbinding zijn vastgemaakt voor de rest van het verzoek, met twee uitzonderingen: een modelcap weigert slechts één model, en een doel met `fallbackOnlyOnQuotaExhaustion` wordt nog steeds gevraagd, omdat zijn eigen weigering de combo kan stoppen. Het inbeddingspad beëindigt zijn weigering met dezelfde zin en verzendt geen `Retry-After`.
 
 ### POST haak (recordverbruik)
 
@@ -437,17 +437,16 @@ De straf wordt toegepast na alle andere scorefactoren. Het verlaagt de kans op a
 
 Componenten (allemaal in `src/app/(dashboard)/dashboard/costs/quota-share/`):
 
-| Onderdeel              | Doel                                                                              |
-| ---------------------- | --------------------------------------------------------------------------------- |
-| `QuotaConceptCard`     | Inleidende kaart waarin het delen van quota wordt uitgelegd aan nieuwe gebruikers |
-| `CreatePoolModal`      | Maak een nieuwe quotapool aan (verbinding + naam + initiële toewijzingen)         |
-| `PoolCard`             | Samenvatting per pool: naam, verbinding, aantal toewijzingen                      |
-| `DimensionBar`         | Gestapelde balk per dimensie: het + globale gebruik van elke sleutel              |
-| `AllocationTable`      | Tabel met geconsumeerd, eerlijk aandeel, deficit/surplus, leenvlag                |
-| `BurnRateChart`        | EMA lijndiagram met verbrandingssnelheid (luie Recharts via `dynamic()`)          |
-| `EditAllocationsModal` | Bewerk toewijzingsgewichten, limieten en beleid voor een pool                     |
-| `BorrowModeField`      | Leenmoduskiezer (`saturation` of `consent`) in de wizard                          |
-| `LendingBadge`         | Alleen-lezen badge op een sleutel die uitleent, alleen in `consent` pools         |
+| Onderdeel          | Doel                                                                              |
+| ------------------ | --------------------------------------------------------------------------------- |
+| `QuotaConceptCard` | Inleidende kaart waarin het delen van quota wordt uitgelegd aan nieuwe gebruikers |
+| `PoolWizard`       | Maak of bewerk een pool: account, planlimieten, sleutels en toewijzingen          |
+| `PoolCard`         | Samenvatting per pool: naam, verbinding, aantal toewijzingen                      |
+| `DimensionBar`     | Gestapelde balk per dimensie: het + globale gebruik van elke sleutel              |
+| `AllocationTable`  | Tabel met geconsumeerd, eerlijk aandeel, deficit/surplus, leenvlag                |
+| `BurnRateChart`    | EMA lijndiagram met verbrandingssnelheid (luie Recharts via `dynamic()`)          |
+| `BorrowModeField`  | Leenmoduskiezer (`saturation` of `consent`) in de wizard                          |
+| `LendingBadge`     | Alleen-lezen badge op een sleutel die uitleent, alleen in `consent` pools         |
 
 De uitleenbadge toont het percentage en, indien ingesteld, de deadline in UTC met de genoemde zone. Het beoordeelt de deadline op het moment van de gebruiksmomentopname. Een verlopen of onleesbare deadline wordt weergegeven als `lending expired`.
 
@@ -459,11 +458,11 @@ De pagina haakt:
 
 De sleutelsstap van de poolwizard heeft een `Show usage by member to key holders` box. Het stelt de `memberBreakdown` optie van de pool in (zie [Lidgebruik](#member-usage) ). Daaronder waarschuwt de wizard dat iemand die weet welke sleutel gebruikt is, een balk aan die sleutel kan koppelen. Als het vakje is aangevinkt, wordt dit aangegeven als de stap minder dan drie of meer dan twintig toetsen bevat, omdat de balken dan verborgen blijven. Het telt de sleutels in de stap en kan niet zeggen wie van hen verzoeken kan doen.
 
-### `/dashboard/costs/quota-share/plans` — Providerplanconfiguratie
+### Providerplanconfiguratie
 
-- `ProviderPlanConfigClient.tsx`: vervolgkeuzelijst om een provider te selecteren, opgelost plan te bekijken (automatisch uit catalogus of handmatig overschrijven) en dimensies te bewerken.
+- De tweede stap van de zwembadwizard bewerkt de planafmetingen van de eerste aansluiting van het zwembad.
 - Wijzigingen schrijven naar `PUT /api/quota/plans/[connectionId]`.
-- Verwijdering keert terug naar catalogus of leeg plan.
+- `DELETE` op hetzelfde pad keert terug naar de catalogus of naar een leeg plan.
 
 ---
 

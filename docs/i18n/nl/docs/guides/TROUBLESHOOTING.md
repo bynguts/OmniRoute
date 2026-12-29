@@ -205,13 +205,13 @@ Het bestand is een inerte documentatie zonder uitvoerbare inhoud. U kunt het vei
 1. **Stop de meldingen** — sluit de installatiemap uit in uw antivirusprogramma (Avast: Instellingen → Uitzonderingen), waarbij u uw globale `node_modules` pad and/or de OmniRoute -gegevensmap (`~/.omniroute/`) toevoegt.
 2. **Rapporteer het vals-positieve resultaat** — <https://www.avast.com/false-positive-file-form.php>, waarbij de in quarantaine geplaatste `README.md` wordt toegevoegd. Dit is de oplossing die iedereen helpt, omdat het de heuristische manier is waarop de leverancier overdreven reageert op een tekstbestand.
 
-**Waarom we dit niet van onze kant "repareren":** de voorbeelden zijn allemaal `http://localhost` en localhost kan niet `https` zijn zonder wrijving met zelfondertekende certificaten. Het verminken van de documenten om de heuristiek van één leverancier te ontwijken zou elke lezer schade berokkenen als hij een scannerbug oplost.
+**Waarom we dit niet van onze kant "repareren":** de voorbeelden zijn allemaal `http://localhost` en localhost kan niet `https` zijn zonder wrijving met zelfondertekende certificaten. Het verminken van de documenten om de heuristiek van één leverancier te ontwijken, zou elke lezer schade berokkenen als hij een scannerbug oplost.
 
 ### Kaspersky markeert de Desktop-app als `PDM:Trojan.Win32.Generic`
 
 **Dit is een vals-positief resultaat van een gedragsheuristiek. Er is niets geïnfecteerd.** `PDM:` -voorvoegsel van Kaspersky betekent dat het oordeel afkomstig is van de Proactive Defense Module (System Watcher), die beoordeelt wat het installatieprogramma _doet_ in plaats van het te vergelijken met bekende malware. Wanneer het wordt geactiveerd, "draait" Kaspersky de hele installatie — terug en verwijdert bestanden die het al — had geschreven, zodat de app uiteindelijk kapot gaat of ontbreekt.
 
-De bestanden die het markeert, zijn standaardonderdelen van gedeclareerde, open-source afhankelijkheden die bij de desktop-app zijn gebundeld, bijvoorbeeld:
+De bestanden die het markeert, zijn standaardonderdelen van aangegeven, open-source afhankelijkheden die bij de desktop-app zijn gebundeld, bijvoorbeeld:
 
 - `resources/app/.build/next/node_modules/playwright-<hash>/lib/…/agentParser.js` en `workerProcessEntry.js` — [Playwright](https://playwright.dev), de browserautomatiseringsbibliotheek die wordt gebruikt voor in-app-provideraanmelding en browserondersteunde chat.
 - `resources/app/.build/next/node_modules/@wreq-js/binding-win32-<arch>-msvc-<hash>/wreq-js.win32-<arch>-msvc.node` — de vastgezette `wreq-js` native binding die wordt gebruikt voor HTTP met browservingerafdruk op webcookieproviders (`<arch>` is `x64` of `arm64`).
@@ -221,12 +221,15 @@ De bestanden die het markeert, zijn standaardonderdelen van gedeclareerde, open-
 **Wat te doen:**
 
 1. **Controleer eerst uw download** (sluit een gemanipuleerd bestand uit). Elke release publiceert `latest.yml`, waarvan het `sha512` veld (base64) het `OmniRoute.Setup.<version>.exe` installatieprogramma omvat. In PowerShell, vanuit de map met het installatieprogramma:
+
    ```powershell
    $b = [System.Security.Cryptography.SHA512]::Create().ComputeHash(
      [System.IO.File]::ReadAllBytes("$PWD\OmniRoute.Setup.<version>.exe"))
    [Convert]::ToBase64String($b)
    ```
+
    De uitvoer moet overeenkomen met `latest.yml` → `sha512`. Als dit niet het geval is, verwijdert u het bestand en downloadt u het alleen opnieuw vanaf de [GitHub releases-pagina](https://github.com/cheaper-inference/OmniRoute/releases).
+
 2. **Herstel + uitsluiten** — herstelt de teruggedraaide items uit quarantaine en voegt een uitsluiting toe voor `%LOCALAPPDATA%\Programs\OmniRoute` (Kaspersky → Instellingen → Bedreigingen en uitsluitingen), en installeer vervolgens opnieuw.
 3. **Rapporteer het vals-positieve resultaat** — <https://opentip.kaspersky.com/>. Door gebruikers ingediende FP -rapporten versnellen de toelatingslijst aanzienlijk.
 
@@ -249,10 +252,12 @@ De bestanden die het markeert, zijn standaardonderdelen van gedeclareerde, open-
 **Repareren:**
 
 1. Installeer een ondersteunde Node.js LTS release (aanbevolen: Node.js 24.x):
+
    ```bash
    nvm install 24
    nvm use 24
    ```
+
 2. Controleer uw versie: `node --version` zou `v24.0.0` of nieuwer moeten tonen op de 24.x LTS regel
 3. Installeer OmniRoute opnieuw: `npm install -g omniroute`
 4. Herstart: `omniroute`
@@ -394,36 +399,38 @@ Raadpleeg voor volledige details en stapsgewijze instructies voor het naast elka
 
 ---
 
-## Docker-problemen
+## Docker problemen
 
-### Docker IPv6 / Verbinding opnieuw ingesteld
+### Docker IPv6 / Verbinding opnieuw instellen
 
 <a name="docker-ipv6"></a>
 
-**Symptomen:** `curl http://localhost:20128/v1/models` retourneert `curl: (56) Recv failure: Connection reset by peer`. Het dashboard en niet-geverifieerde eindpunten werken, maar geverifieerde eindpunten mislukken — het lijkt op een authenticatieprobleem, maar dat is het niet.
+**Symptomen:** `curl http://localhost:20128/v1/models` retourneert `curl: (56) Recv failure: Connection reset by peer`. Dashboard en niet-geverifieerde eindpunten werken, maar geverifieerde eindpunten mislukken — Het lijkt op een auth-probleem, maar is dat niet.
 
-**Oorzaak:** `docker run -p 20128:20128` publiceert op zowel `0.0.0.0` (IPv4) als `::` (IPv6), maar het proces in de container luistert alleen op IPv4. Op hosts waar `localhost` eerst naar `::1` wordt omgezet, komt de verbinding terecht op de gepubliceerde IPv6-poort zonder achterliggende listener → verbinding opnieuw ingesteld.
+**Oorzaak:** `docker run -p 20128:20128` publiceert op zowel `0.0.0.0` (IPv4) als `::` (IPv6), maar het proces in de container luistert alleen op IPv4. Op hosts waar `localhost` eerst naar `::1` oplost, komt de verbinding terecht op de door IPv6 gepubliceerde poort zonder dat er een luisteraar achter zit. → -verbindingsreset.
 
-**Oplossing:**
+**Repareren:**
 
-1. **Snelle diagnose:** Voer `curl -4 http://localhost:20128/v1/models` uit. Als dit met `-4` werkt, maar zonder niet, is er sprake van een niet-overeenkomende IPv6-binding.
-2. **Permanente oplossing:** Bind expliciet aan IPv4 door `-p 127.0.0.1:20128:20128` te gebruiken in uw `docker run`-opdracht:
+1. **Snelle diagnose:** Voer `curl -4 http://localhost:20128/v1/models` uit. Als het met `-4` werkt, maar zonder mislukt, heb je een IPv6 bindingsmismatch.
+2. **Permanente oplossing:** Bind expliciet aan IPv4 door `-p 127.0.0.1:20128:20128` te gebruiken in uw `docker run` opdracht:
+
    ```bash
    docker run -d --name omniroute --restart unless-stopped --stop-timeout 40 \
      -p 127.0.0.1:20128:20128 -v omniroute-data:/app/data cheaperinference/omniroute:latest
    ```
-   Dit dwingt de IPv4-binding af en voorkomt ook dat de proxy op alle hostinterfaces wordt blootgesteld.
+
+   Dit forceert de IPv4 binding en voorkomt ook dat de proxy op alle hostinterfaces wordt blootgesteld.
 
 ---
 
-### CLI-hulpmiddel wordt als niet geïnstalleerd weergegeven
+### CLI Tool geeft aan dat het niet is geïnstalleerd
 
-1. Controleer de runtimevelden: `curl http://localhost:20128/api/cli-tools/runtime/codex | jq`
-2. Voor de draagbare modus: gebruik imagedoel `runner-cli` (meegeleverde CLI's)
-3. Voor de hostkoppelingsmodus: stel `CLI_EXTRA_PATHS` in en koppel de bin-directory van de host als alleen-lezen
-4. Als `installed=true` en `runnable=false`: het binaire bestand is gevonden, maar de statuscontrole is mislukt
+1. Controleer runtime-velden: `curl http://localhost:20128/api/cli-tools/runtime/codex | jq`
+2. Voor draagbare modus: gebruik afbeeldingsdoel `runner-cli` (gebundelde CLIs)
+3. Voor host-mountmodus: stel `CLI_EXTRA_PATHS` en mount host bin-map in als alleen-lezen
+4. Als `installed=true` en `runnable=false`: binair bestand is gevonden, maar de gezondheidscontrole is mislukt
 
-### Snelle runtimevalidatie
+### Snelle runtime-validatie
 
 ```bash
 curl -s http://localhost:20128/api/cli-tools/codex-settings | jq '{installed,runnable,commandPath,runtimeMode,reason}'
@@ -502,16 +509,16 @@ Als een provider herhaaldelijk de status OPEN krijgt:
 
 ## Problemen met audiotranscriptie
 
-### Foutmelding "Unsupported model"
+### Fout 'Niet-ondersteund model'
 
-- Gebruik een model-id waarvan het eerste segment een provider is waarvoor u inloggegevens hebt (`openai/whisper-1`, `openrouter/deepgram/nova-3`). Voor alleen `deepgram/nova-3` is een eigen Deepgram-sleutel vereist.
-- Controleer of de provider is verbonden via **Dashboard → Providers**
+- Gebruik een model-ID waarvan het eerste segment een provider is waarvoor u inloggegevens heeft (`openai/gpt-transcribe`, `openrouter/deepgram/nova-3`), of een die een andere aangesloten provider ook vermeldt.
+- Controleer of de provider is aangesloten** Dashboard → aanbieders**
 
-### Transcriptie levert geen resultaat op of mislukt
+### De transcriptie is leeg of mislukt
 
-- Controleer de ondersteunde audioformaten: `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`
-- Controleer of de bestandsgrootte binnen de limieten van de provider valt (doorgaans < 25 MB)
-- Controleer de geldigheid van de API-sleutel in de providerkaart
+- Controleer ondersteunde audioformaten: `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`
+- Controleer of de bestandsgrootte binnen de limieten van de provider ligt (doorgaans < 25 MB)
+- Controleer de geldigheid van API -sleutel van de provider op de providerkaart
 
 ---
 

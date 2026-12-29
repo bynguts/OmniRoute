@@ -75,7 +75,7 @@ Všetky sledované súbory v koreňovom adresári úložiska (`git ls-files | gr
 | Súbor       | Účel                                                                                     |
 | ----------- | ---------------------------------------------------------------------------------------- |
 | `AGENTS.md` | Jediný zdroj pravdy pre každého asistenta AI : konvencie, kvalitné brány, tvrdé pravidlá |
-| `CLAUDE.md` | delty špecifické pre Claudeov kód; dovoz `AGENTS.md`                                     |
+| `CLAUDE.md` | Claude delty špecifické pre kód; dovoz `AGENTS.md`                                       |
 | `GEMINI.md` | delty špecifické pre Blížencov; body späť na `AGENTS.md`                                 |
 
 Vedľa kódu, ktorý popisujú, existujú aj vnorené vodidlá: `open-sse/services/AGENTS.md` a `src/lib/db/AGENTS.md`.
@@ -116,7 +116,7 @@ Vedľa kódu, ktorý popisujú, existujú aj vnorené vodidlá: `open-sse/servic
 | `eslint.complexity.config.mjs`            | Samostatná konfigurácia iba s jadrom `complexity` + `max-lines-per-function` (používané testami)        |
 | `prettier.config.mjs` / `.prettierignore` | pravidlá a výnimky Prettier                                                                             |
 | `.editorconfig`                           | Predvolené nastavenia editora (2-medzerové odsadenie)                                                   |
-| `.markdownlint.json`                      | Prachové vlákna (`npm run lint:md`)                                                                     |
+| `.markdownlint.json`                      | Poradný markdown lint (`npm run lint:md`), súbory sa preskakujú v `.markdownlint-cli2.jsonc`            |
 | `.vale.ini`                               | Poradenská próza lint (`npm run lint:prose`), slovná zásoba v `.vale/`                                  |
 
 ### Testy, hodnotenie a pokrytie
@@ -150,7 +150,7 @@ Vedľa kódu, ktorý popisujú, existujú aj vnorené vodidlá: `open-sse/servic
 
 | Súbor                                        | Účel                                                                                         |
 | -------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `.gitleaks.toml`                             | pravidlá tajného skenovania a zoznamy povolených gitleaks                                    |
+| `.gitleaks.toml`                             | gitleaks tajné pravidlá skenovania a zoznamy povolených                                      |
 | `.trivyignore`                               | Potlačenie akceptovaného rizika pre skenovanie obrazu kontajnera                             |
 | `.zizmor.yml`                                | zizmor GitHub Actions security-audit config                                                  |
 | `socket.yml`                                 | Konfigurácia aplikácie Socket.dev (cesta sa ignoruje, nie brána CI )                         |
@@ -559,11 +559,12 @@ Približne 9 670 sledovaných súborov. Testovacie súbory patria sem, nie do ko
 
 ## `deploy/` — Kubernetes
 
-| Cesta                                              | Účel                                                                                                          |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `deploy/helm/omniroute/`                           | Helm chart (`Chart.yaml`, `values.yaml`, šablóny pre nasadenie, služba, vstup, PVC, tajné, konfiguračná mapa) |
-| `deploy/kubernetes/base/`                          | Prispôsobiť základňu (názvový priestor, nasadenie, služba, PVC, konfiguračná mapa, `secret.example.yaml`)     |
-| `deploy/kubernetes/overlays/k3s/`, `overlays/k8s/` | Prekrytia špecifické pre klaster (vstup, trieda úložiska, zdroje, sondy)                                      |
+| Cesta                                              | Účel                                                                                                                        |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `deploy/helm/omniroute/`                           | Helm chart (`Chart.yaml`, `values.yaml`, šablóny pre nasadenie, služba, vstup, PVC, tajné, konfiguračná mapa)               |
+| `deploy/kubernetes/base/`                          | Prispôsobiť základňu (názvový priestor, nasadenie, služba, PVC, konfiguračná mapa, sieťová politika, `secret.example.yaml`) |
+| `deploy/kubernetes/overlays/k3s/`, `overlays/k8s/` | Prekrytia špecifické pre klaster (trieda úložiska, zdroje, sondy)                                                           |
+| `deploy/kubernetes/components/`                    | Prihlásiť Ingress pre ingress-nginx alebo Traefik, každý so svojím pravidlom povolenia NetworkPolicy                        |
 
 Pozri [KUBERNETES_DEPLOYMENT_GUIDE.md](../ops/KUBERNETES_DEPLOYMENT_GUIDE.md).
 

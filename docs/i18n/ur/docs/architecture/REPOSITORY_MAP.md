@@ -75,7 +75,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | فائل        | مقصد                                                                    |
 | ----------- | ----------------------------------------------------------------------- |
 | `AGENTS.md` | ہر AI اسسٹنٹ کے لیے سچائی کا واحد ذریعہ: کنونشنز، کوالٹی گیٹس، سخت اصول |
-| `CLAUDE.md` | کلاڈ کوڈ – مخصوص ڈیلٹا؛ `AGENTS.md` درآمد کرتا ہے۔                      |
+| `CLAUDE.md` | Claude کوڈ- مخصوص ڈیلٹا؛ `AGENTS.md` درآمد کرتا ہے۔                     |
 | `GEMINI.md` | جیمنی مخصوص ڈیلٹا؛ واپس `AGENTS.md` کی طرف اشارہ کرتا ہے۔               |
 
 نیسٹڈ گائیڈز بھی اس کوڈ کے آگے موجود ہیں جو وہ بیان کرتے ہیں: `open-sse/services/AGENTS.md` اور `src/lib/db/AGENTS.md`۔
@@ -116,7 +116,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | `eslint.complexity.config.mjs`            | صرف کور `complexity` + `max-lines-per-function` کے ساتھ اسٹینڈ اسٹون ترتیب (ٹیسٹ کے ذریعہ استعمال کیا جاتا ہے) |
 | `prettier.config.mjs` / `.prettierignore` | Prettier قواعد اور اخراج                                                                                       |
 | `.editorconfig`                           | ایڈیٹر ڈیفالٹس (2-اسپیس انڈینٹیشن)                                                                             |
-| `.markdownlint.json`                      | ایڈوائزری مارک ڈاون لنٹ (`npm run lint:md`)                                                                    |
+| `.markdownlint.json`                      | ایڈوائزری مارک ڈاون لنٹ (`npm run lint:md`)، فائلیں یہ `.markdownlint-cli2.jsonc` میں چھوڑ دیتی ہیں۔           |
 | `.vale.ini`                               | مشورتی نثر لنٹ (`npm run lint:prose`)، `.vale/` میں ذخیرہ الفاظ                                                |
 
 ### ٹیسٹ، تشخیص اور کوریج
@@ -124,7 +124,7 @@ _*/                      # private local-only folders (anchored /_* ignore); nev
 | فائل                          | مقصد                                                                                          |
 | ----------------------------- | --------------------------------------------------------------------------------------------- |
 | `vitest.config.ts`            | jsdom Vitest suite: `npm run test:vitest:ui` (ڈیش بورڈ `.tsx`، ہکس، memory/skills ٹیسٹ)       |
-| `vitest.mcp.config.ts`        | نوڈ Vitest سویٹ: `npm run test:vitest` (MCP سرور، autoCombo، کومبو، API `.spec.ts`)           |
+| `vitest.mcp.config.ts`        | نوڈ Vitest سوٹ: `npm run test:vitest` (MCP سرور، autoCombo، کومبو، API `.spec.ts`)            |
 | `vitest.quarantine.config.ts` | `config/quality/vitest-exclusions.json` میں درج قرنطینہ فائلوں کو چلاتا ہے۔                   |
 | `vitest.e2e-live.config.ts`   | لائیو سرور Vitest سویٹس (`tests/e2e/ecosystem.test.ts`, `tests/e2e/protocol-clients.test.ts`) |
 | `playwright.config.ts`        | Playwright E2E (`tests/e2e/**/*.spec.ts`, `npm run test:e2e`)                                 |
@@ -231,22 +231,22 @@ API راستے `Route → CORS → Zod validation → optional auth → policy �
 
 تقریباً 90 ذیلی فولڈرز کے علاوہ تقریباً 90 اعلیٰ سطح کے ماڈیولز۔ اہم گروپس:
 
-| علاقہ                  | فولڈرز / فائلیں۔                                                                                                    | گہرا غوطہ لگانا                                                                                                                                |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| ڈیٹا بیس               | `db/` — ڈومین ماڈیولز، `migrations/`، `adapters/`، `repositories/`، `migrationRunner/`                              | [`src/lib/db/AGENTS.md`](../../src/lib/db/AGENTS.md), [DATABASE_GUIDE.md](../ops/DATABASE_GUIDE.md)                                            |
-| استعمال، کوٹہ اور خرچ  | `usage/`, `quota/`, `spend/`                                                                                        | [QUOTA_SHARE.md](../routing/QUOTA_SHARE.md), [COST_TRACKING.md](../guides/COST_TRACKING.md)                                                    |
-| فراہم کنندگان اور ماڈل | `providers/`, `providerModels/`, `modelValidation/`, `catalog/`, `radar/`, `freeProxyProviders/`                    | [RADAR.md](../frameworks/RADAR.md), [MODEL-VALIDATION.md](../guides/MODEL-VALIDATION.md)                                                       |
-| OAuth اور اسناد        | `oauth/` (providers/, services/, utils/), `zed-oauth/`, `copilot/`, `cursor/`, `credentialHealth/`                  | `resolvePublicCred()` (آپریٹر دستاویز، عوامی طور پر پیش نہیں کیا جاتا ہے)                                                                      |
-| سیفٹی اور گورننس       | `guardrails/`, `compliance/`, `pii/`, `security/`                                                                   | [GUARDRAILS.md](../security/GUARDRAILS.md), [COMPLIANCE.md](../security/COMPLIANCE.md)                                                         |
-| ایجنٹ کی خصوصیات       | `a2a/`, `acp/`, `cloudAgent/`, `memory/`, `skills/`, `agentSkills/`                                                 | [AGENT_PROTOCOLS_GUIDE.md](../frameworks/AGENT_PROTOCOLS_GUIDE.md), [MEMORY.md](../frameworks/MEMORY.md), [SKILLS.md](../frameworks/SKILLS.md) |
-| پلگ ان اور خدمات       | `plugins/`، `services/` (ایمبیڈڈ سروس انسٹالرز اور سپروائزر)                                                        | [PLUGINS.md](../frameworks/PLUGINS.md), [EMBEDDED-SERVICES.md](../frameworks/EMBEDDED-SERVICES.md)                                             |
-| روٹنگ اور لچک          | `combos/`, `routing/`, `resilience/`, `reasoningRouting/`, `promptCache/`                                           | [RESILIENCE_GUIDE.md](RESILIENCE_GUIDE.md)                                                                                                     |
-| پراکسی اور نیٹ ورکنگ   | `proxyHealth/`, `proxySubscription/`, `proxyRelay/`, `proxyEvents/`, سرنگ کے ماڈیولز                                | [PROXY_GUIDE.md](../ops/PROXY_GUIDE.md), [TUNNELS_GUIDE.md](../ops/TUNNELS_GUIDE.md)                                                           |
-| ملازمتیں اور شیڈولنگ   | `jobs/`, `jobRegistry/`, `warmupScheduler/`                                                                         |                                                                                                                                                |
-| مشاہدہ اور برآمد       | `monitoring/`, `logExport/`, `webhooks/`, `audit/`, `events/`                                                       | [LOG-EXPORT.md](../frameworks/LOG-EXPORT.md), [WEBHOOKS.md](../frameworks/WEBHOOKS.md)                                                         |
-| CLI اور IDE انضمام     | `cliTools/`, `cli-helper/`, `vscode/`, `inspector/`, `versionManager/`                                              | [CLI-TOOLS.md](../reference/CLI-TOOLS.md), [VSCODE-COPILOT.md](../guides/VSCODE-COPILOT.md)                                                    |
-| سیاق و سباق کے ذرائع   | `localCorpus/`, `notion/`, `obsidian/`                                                                              | [LOCAL_CORPUS_CONTEXT.md](../frameworks/LOCAL_CORPUS_CONTEXT.md)                                                                               |
-| دیگر خصوصیات           | `evals/`, `playground/`, `gamification/`, `telegram/`, `conductor/`, `batches/`, `deploy/`, `transfer/`, `sync/`, … | [EVALS.md](../frameworks/EVALS.md), [PLAYGROUND_STUDIO.md](../frameworks/PLAYGROUND_STUDIO.md)                                                 |
+| علاقہ                   | فولڈرز / فائلیں۔                                                                                                    | گہرا غوطہ لگانا                                                                                                                                |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| ڈیٹا بیس                | `db/` — ڈومین ماڈیولز، `migrations/`، `adapters/`، `repositories/`، `migrationRunner/`                              | [`src/lib/db/AGENTS.md`](../../src/lib/db/AGENTS.md), [DATABASE_GUIDE.md](../ops/DATABASE_GUIDE.md)                                            |
+| استعمال، کوٹہ اور خرچ   | `usage/`, `quota/`, `spend/`                                                                                        | [QUOTA_SHARE.md](../routing/QUOTA_SHARE.md), [COST_TRACKING.md](../guides/COST_TRACKING.md)                                                    |
+| فراہم کنندگان اور ماڈلز | `providers/`, `providerModels/`, `modelValidation/`, `catalog/`, `radar/`, `freeProxyProviders/`                    | [RADAR.md](../frameworks/RADAR.md), [MODEL-VALIDATION.md](../guides/MODEL-VALIDATION.md)                                                       |
+| OAuth اور اسناد         | `oauth/` (providers/, services/, utils/), `zed-oauth/`, `copilot/`, `cursor/`, `credentialHealth/`                  | `resolvePublicCred()` (آپریٹر دستاویز، عوامی طور پر پیش نہیں کیا جاتا ہے)                                                                      |
+| سیفٹی اور گورننس        | `guardrails/`, `compliance/`, `pii/`, `security/`                                                                   | [GUARDRAILS.md](../security/GUARDRAILS.md), [COMPLIANCE.md](../security/COMPLIANCE.md)                                                         |
+| ایجنٹ کی خصوصیات        | `a2a/`, `acp/`, `cloudAgent/`, `memory/`, `skills/`, `agentSkills/`                                                 | [AGENT_PROTOCOLS_GUIDE.md](../frameworks/AGENT_PROTOCOLS_GUIDE.md), [MEMORY.md](../frameworks/MEMORY.md), [SKILLS.md](../frameworks/SKILLS.md) |
+| پلگ ان اور خدمات        | `plugins/`، `services/` (ایمبیڈڈ سروس انسٹالرز اور سپروائزر)                                                        | [PLUGINS.md](../frameworks/PLUGINS.md), [EMBEDDED-SERVICES.md](../frameworks/EMBEDDED-SERVICES.md)                                             |
+| روٹنگ اور لچک           | `combos/`, `routing/`, `resilience/`, `reasoningRouting/`, `promptCache/`                                           | [RESILIENCE_GUIDE.md](RESILIENCE_GUIDE.md)                                                                                                     |
+| پراکسی اور نیٹ ورکنگ    | `proxyHealth/`, `proxySubscription/`, `proxyRelay/`, `proxyEvents/`, سرنگ کے ماڈیولز                                | [PROXY_GUIDE.md](../ops/PROXY_GUIDE.md), [TUNNELS_GUIDE.md](../ops/TUNNELS_GUIDE.md)                                                           |
+| ملازمتیں اور شیڈولنگ    | `jobs/`, `jobRegistry/`, `warmupScheduler/`                                                                         |                                                                                                                                                |
+| مشاہدہ اور برآمد        | `monitoring/`, `logExport/`, `webhooks/`, `audit/`, `events/`                                                       | [LOG-EXPORT.md](../frameworks/LOG-EXPORT.md), [WEBHOOKS.md](../frameworks/WEBHOOKS.md)                                                         |
+| CLI اور IDE انضمام      | `cliTools/`, `cli-helper/`, `vscode/`, `inspector/`, `versionManager/`                                              | [CLI-TOOLS.md](../reference/CLI-TOOLS.md), [VSCODE-COPILOT.md](../guides/VSCODE-COPILOT.md)                                                    |
+| سیاق و سباق کے ذرائع    | `localCorpus/`, `notion/`, `obsidian/`                                                                              | [LOCAL_CORPUS_CONTEXT.md](../frameworks/LOCAL_CORPUS_CONTEXT.md)                                                                               |
+| دیگر خصوصیات            | `evals/`, `playground/`, `gamification/`, `telegram/`, `conductor/`, `batches/`, `deploy/`, `transfer/`, `sync/`, … | [EVALS.md](../frameworks/EVALS.md), [PLAYGROUND_STUDIO.md](../frameworks/PLAYGROUND_STUDIO.md)                                                 |
 
 جاننے کے قابل اعلی سطحی ماڈیول:
 
@@ -557,11 +557,12 @@ PR `CHANGELOG.md` ترمیم کرنے کے بجائے ایک ٹکڑا جوڑتا
 
 ## `deploy/` — Kubernetes
 
-| راستہ                                              | مقصد                                                                                                        |
-| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `deploy/helm/omniroute/`                           | ہیلم چارٹ (`Chart.yaml`, `values.yaml`, تعیناتی کے لیے ٹیمپلیٹس , سروس , ingress , PVC, secret , configmap) |
-| `deploy/kubernetes/base/`                          | کسٹمائز بیس (نام کی جگہ، تعیناتی، سروس، PVC، configmap، `secret.example.yaml`)                              |
-| `deploy/kubernetes/overlays/k3s/`, `overlays/k8s/` | کلسٹر کے لیے مخصوص اوورلیز (داخل، اسٹوریج کلاس، وسائل، تحقیقات)                                             |
+| راستہ                                              | مقصد                                                                                                   |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `deploy/helm/omniroute/`                           | ہیلم چارٹ (`Chart.yaml`، `values.yaml`، تعیناتی کے لیے ٹیمپلیٹس، سروس، داخل، PVC، خفیہ، ترتیب کا نقشہ) |
+| `deploy/kubernetes/base/`                          | کسٹمائز بیس (نام کی جگہ، تعیناتی، سروس، PVC، configmap، نیٹ ورک پالیسی، `secret.example.yaml`)         |
+| `deploy/kubernetes/overlays/k3s/`, `overlays/k8s/` | کلسٹر مخصوص اوورلیز (اسٹوریج کلاس، وسائل، تحقیقات)                                                     |
+| `deploy/kubernetes/components/`                    | Ingress-nginx یا Traefik کے لیے آپٹ ان Ingress، ہر ایک کے ساتھ اس کے NetworkPolicy اجازت ہے۔           |
 
 دیکھیں [KUBERNETES_DEPLOYMENT_GUIDE](../ops/KUBERNETES_DEPLOYMENT_GUIDE.md).
 

@@ -400,11 +400,11 @@ resolveComboTargets / handleSingleModel
 - `percent` langas: `. The <window> window resets at <time>.` Laikas yra iš naujo nustatytas teikėjo ataskaitose.
 - Skaičiuojamas vienetas: `. Enough <window> usage is expected to clear by <time>.` Laikas yra viršutinė riba nuo slankiojo lango, jei raktas nesiunčia nieko kito.
 
-`<time>` yra ISO 8601 momentinė programa UTC. Atsisakymas perduodamas `Retry-After`: visos sekundės iki tos akimirkos, plius viena. Klientas, kuris laukia tiek laiko, bando pakartotinai ne ilgiau kaip vieną sekundę po akimirkos. Kai momentas nežinomas, atsisakymas neturi nei sakinio, nei antraštės. Absoliutus atsisakymas negalioja. Viešasis kodas lieka `quota_share_blocked`.
+`<time>` yra ISO 8601 momentinė programa UTC. Tada atsisakoma `Retry-After`: visos sekundės iki tos akimirkos, plius viena. Klientas, kuris laukia tiek laiko, bando pakartotinai ne ilgiau kaip vieną sekundę po akimirkos. Kai momentas nežinomas, atsisakymas neturi nei sakinio, nei antraštės. Absoliutus atsisakymas negalioja. Viešasis kodas lieka `quota_share_blocked`.
 
-Atsisakymas dalytis bendrinamo ryšio neliečia. Jis nenustato vėsinimo, modelio užrakto ir tiekėjo pertraukiklio gedimo, o kiti baseino raktai ir toliau aptarnaujami. Kai kiekvienas kombinacijos taikinys atsisako rakto už savo dalį, derinys atsako 429 nelaukdamas. Jo atsakymas turi užuominą kaip `Retry-After`. Įdėjimo kelias užbaigia atsisakymą tuo pačiu sakiniu ir nesiunčia `Retry-After`.
+Atsisakymas dalytis bendrinamo ryšio neliečia. Jis nenustato vėsinimo, modelio užrakto ir tiekėjo pertraukiklio gedimo, o kiti baseino raktai ir toliau aptarnaujami. Kai kiekvienas kombinacijos taikinys atsisako rakto už savo dalį, kombinacija atsako 429 nelaukdama. Jo atsakymas turi užuominą kaip `Retry-After`. Atsisakymas neįskaičiuojamas į `maxGlobalAttempts` kai prieš tai nebuvo iškviestas joks paslaugų teikėjas. Tada kombinacija praleidžia kitus taikinius, prisegtus prie to paties ryšio likusią užklausos dalį, išskyrus dvi išimtis: modelio dangtelis atsisako tik vieno modelio, o taikinys su `fallbackOnlyOnQuotaExhaustion` vis tiek prašomas, nes jo paties atsisakymas gali sustabdyti kombinaciją. Įdėjimo kelias užbaigia atsisakymą tuo pačiu sakiniu ir nesiunčia `Retry-After`.
 
-### POST kablys (rekordinis suvartojimas)
+### POST kabliukas (rekordinis suvartojimas)
 
 Po sėkmingo atsakymo:
 
@@ -437,17 +437,16 @@ Nuobauda skiriama po visų kitų taškų skaičiavimo faktorių. Tai sumažina a
 
 Komponentai (visi `src/app/(dashboard)/dashboard/costs/quota-share/`):
 
-| Komponentas            | Tikslas                                                                                  |
-| ---------------------- | ---------------------------------------------------------------------------------------- |
-| `QuotaConceptCard`     | Įvadinė kortelė, paaiškinanti kvotos dalijimąsi naujiems vartotojams                     |
-| `CreatePoolModal`      | Sukurti naują kvotų telkinį (ryšio + pavadinimas + pradiniai paskirstymai)               |
-| `PoolCard`             | Grupės santrauka: pavadinimas, ryšys, paskirstymo skaičius                               |
-| `DimensionBar`         | Kiekvienam matmeniui sukrauta juosta: kiekvieno rakto dalis + naudojama visame pasaulyje |
-| `AllocationTable`      | Stalas su sunaudota, teisinga dalis, deficit/surplus, skolinimosi vėliavėlė              |
-| `BurnRateChart`        | EMA degimo greičio linijinė diagrama (tingūs kartojimai per `dynamic()`)                 |
-| `EditAllocationsModal` | Redaguokite fondo paskirstymo svorius, viršutines ribas ir strategijas                   |
-| `BorrowModeField`      | Pasiskolinimo režimo parinkiklis (`saturation` arba `consent`) vedlyje                   |
-| `LendingBadge`         | Tik skaitomas ženklelis ant rakto, kuris skolina, tik `consent` baseinuose               |
+| Komponentas        | Tikslas                                                                                  |
+| ------------------ | ---------------------------------------------------------------------------------------- |
+| `QuotaConceptCard` | Įvadinė kortelė, paaiškinanti kvotos dalijimąsi naujiems vartotojams                     |
+| `PoolWizard`       | Sukurkite arba redaguokite telkinį: paskyrą, plano limitus, raktus ir paskirstymus       |
+| `PoolCard`         | Grupės santrauka: pavadinimas, ryšys, paskirstymo skaičius                               |
+| `DimensionBar`     | Kiekvienam matmeniui sukrauta juosta: kiekvieno rakto dalis + naudojama visame pasaulyje |
+| `AllocationTable`  | Stalas su sunaudota, teisinga dalis, deficit/surplus, skolinimosi vėliavėlė              |
+| `BurnRateChart`    | EMA degimo greičio linijinė diagrama (tingūs kartojimai per `dynamic()`)                 |
+| `BorrowModeField`  | Pasiskolinimo režimo parinkiklis (`saturation` arba `consent`) vedlyje                   |
+| `LendingBadge`     | Tik skaitomas ženklelis ant rakto, kuris skolina, tik `consent` baseinuose               |
 
 Skolinimo ženklelis rodo procentą ir, kai nustatytas, terminą UTC su zona pavadinimu. Jis nustato terminą naudojimo momentinės nuotraukos metu. Pasibaigęs arba neįskaitomas terminas rodomas kaip `lending expired`.
 
@@ -459,11 +458,11 @@ Puslapio kabliukai:
 
 Baseino vedlio klavišų žingsnis turi `Show usage by member to key holders` langelį. Ji nustato telkinio `memberBreakdown` parinktį (žr. [Narių naudojimas](#member-usage) ). Po juo vedlys įspėja, kad kas nors, kas žino, kokį klavišą naudojo, gali suderinti juostą su tuo klavišu. Pažymėjus langelį, taip sakoma, kai veiksmo sąraše yra mažiau nei trys arba daugiau nei 20 klavišų, nes juostos lieka paslėptos. Jis skaičiuoja veiksmo raktus ir negali pasakyti, kuris iš jų gali pateikti užklausas.
 
-### `/dashboard/costs/quota-share/plans` — Tiekėjo plano konfig
+### Teikėjo plano konfigūracija
 
-- `ProviderPlanConfigClient.tsx`: išskleidžiamasis meniu, skirtas pasirinkti teikėją, peržiūrėti išspręstą planą (automatinis iš katalogo arba rankinis nepaisymas) ir redaguoti matmenis.
+- Antrasis telkinio vedlio veiksmas redaguoja pirmojo telkinio ryšio plano matmenis.
 - Pakeitimai rašyti į `PUT /api/quota/plans/[connectionId]`.
-- Ištrynus grąžinamas katalogas arba tuščias planas.
+- `DELETE` tuo pačiu keliu grįžta į katalogą arba į tuščią planą.
 
 ---
 

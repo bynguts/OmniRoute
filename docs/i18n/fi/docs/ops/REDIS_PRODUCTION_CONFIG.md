@@ -117,11 +117,11 @@ activedefrag yes                     # auto‑defragment when fragmentation >10%
 
 ### 3. Docker Luo asetukset
 
-Tuotantomuodossa (`docker-compose.prod.yml`) käytetään `redis:8.8.5-alpine`. Lisätä:
+Tuotantomuodossa (`docker-compose.prod.yml`) käytetään `redis:8.8.6-alpine`. Lisätä:
 
 ```yaml
 redis:
-  image: redis:8.8.5-alpine
+  image: redis:8.8.6-alpine
   command:
     [
       "redis-server",
@@ -200,7 +200,7 @@ flowchart LR
 | `src/lib/db/apiKeys.ts`            | Todennus välimuisti — Redis→SQLite vara                                     |
 | `src/lib/quota/redisQuotaStore.ts` | Erillinen Redis asiakas valinnaista kiintiökauppaa varten                   |
 | `src/lib/quota/storeFactory.ts`    | Vaihtaa `sqlite` ja `redis` -kiintiöohjainten välillä                       |
-| `docker-compose.prod.yml`          | Prod Redis -säiliö (kuva `redis:8.8.5-alpine`)                              |
+| `docker-compose.prod.yml`          | Prod Redis -säiliö (kuva `redis:8.8.6-alpine`)                              |
 | `.env.example`                     | Redis env vars -dokumentaatio                                               |
 | `src/app/api/local/redis/`         | API -reitit kehittäjän kontin orkestrointiin                                |
 | `bin/cli/commands/redis.mjs`       | CLI -komennot dev-säilön orkestrointiin                                     |
